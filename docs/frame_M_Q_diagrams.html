@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平面刚架 M 图与 Q 图</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin:0; padding:24px; font-family: "Microsoft YaHei",system-ui,sans-serif; background:#f4f6f8; color:#182230; }
+  main { max-width:1000px; margin:auto; }
+  h1 { font-size:24px; margin:0 0 8px; }
+  p { color:#526071; line-height:1.65; }
+  section { background:white; border:1px solid #dce2e8; border-radius:14px; padding:18px; margin:18px 0; box-shadow:0 3px 12px #1720330a; }
+  h2 { font-size:19px; margin:0 0 10px; }
+  svg { width:100%; height:auto; display:block; }
+  .member { stroke:#263445; stroke-width:4; fill:none; }
+  .axis { stroke:#7b8794; stroke-width:1.5; fill:none; }
+  .load { stroke:#d94841; stroke-width:2.5; fill:none; }
+  .moment { stroke:#2474c6; stroke-width:2; fill:#d9eafa; fill-opacity:.85; }
+  .shear { stroke:#15966b; stroke-width:2; fill:#d9f3e8; fill-opacity:.9; }
+  .dim { stroke:#9aa5b1; stroke-width:1.2; stroke-dasharray:4 4; }
+  text { font-size:14px; fill:#243244; }
+  .small { font-size:12px; fill:#5c6877; }
+  .blue { fill:#1f65a8; font-weight:600; }
+  .green { fill:#087b55; font-weight:600; }
+  .red { fill:#c53b35; font-weight:600; }
+  .note { background:#f8fafc; border-left:4px solid #7b9fc5; padding:10px 12px; border-radius:6px; }
+  @media(max-width:600px){ body{padding:12px} section{padding:12px} }
+</style>
+</head>
+<body>
+<main>
+<h1>平面刚架内力图</h1>
+<p>AB = AC = l；A 为刚接节点，B 为铰支座，C 为固定支座；AC 中点受水平向右集中力 Fp。以下按前述计算结果绘图，所有纵坐标均以 Fp·l 或 Fp 为单位。</p>
+
+<section>
+<h2>1. 结构与荷载示意图</h2>
+<svg viewBox="0 0 760 310" role="img" aria-label="L形刚架及中点水平荷载">
+  <defs><marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#d94841"/></marker></defs>
+  <path class="member" d="M180 70 H540 M180 70 V250"/>
+  <circle cx="180" cy="70" r="4" fill="#263445"/><circle cx="540" cy="70" r="4" fill="#263445"/><circle cx="180" cy="250" r="4" fill="#263445"/>
+  <path d="M165 250 H195 M169 250 L160 263 M179 250 L170 263 M189 250 L180 263" stroke="#263445" stroke-width="2" fill="none"/>
+  <path d="M540 70 L528 83 L552 83 Z" fill="white" stroke="#263445" stroke-width="2"/>
+  <path d="M520 84 H560 M524 84 L516 94 M534 84 L526 94 M544 84 L536 94 M554 84 L546 94" stroke="#263445" stroke-width="1.5" fill="none"/>
+  <path class="load" d="M180 160 H285" marker-end="url(#arrR)"/>
+  <text x="295" y="165" class="red">Fp</text>
+  <text x="158" y="55">A</text><text x="550" y="74">B</text><text x="158" y="272">C</text>
+  <text x="350" y="55">AB = l</text><text x="125" y="165" transform="rotate(-90 125 165)">AC = l</text>
+  <path class="dim" d="M180 160 H115 M180 70 H115 M180 250 H115"/>
+  <text x="88" y="164" class="small">l/2</text><text x="88" y="245" class="small">l/2</text>
+</svg>
+</section>
+
+<section>
+<h2>2. 弯矩图 M</h2>
+<p>按截面弯矩符号绘制。AB 沿杆长线性变化；AC 在集中荷载处斜率改变。</p>
+<svg viewBox="0 0 760 390" role="img" aria-label="刚架弯矩图">
+  <path class="member" d="M180 65 H550 M180 65 V315"/>
+  <path class="moment" d="M180 65 L180 89 L550 65 Z"/>
+  <path class="moment" d="M180 65 L145 65 L145 190 L180 315 Z" opacity="0"/>
+  <!-- AC moment polygon, offset horizontally from column -->
+  <path class="moment" d="M180 65 L210 65 L210 190 L270 315 L180 315 Z" />
+  <path class="axis" d="M180 65 H550 M180 65 V315"/>
+  <path class="dim" d="M210 65 V315 M180 190 H210"/>
+  <text x="565" y="70" class="blue">B：0</text>
+  <text x="225" y="86" class="blue">A：-3Fp·l/56</text>
+  <text x="278" y="193" class="blue">荷载点：-Fp·l/7</text>
+  <text x="280" y="310" class="blue">C：+9Fp·l/56</text>
+  <text x="180" y="45">A</text><text x="558" y="48">B</text><text x="158" y="338">C</text>
+  <text x="370" y="112" class="small">AB：线性变化至 0</text>
+  <text x="300" y="355" class="small">AC：中点处弯矩连续，剪力发生突变</text>
+  <text x="30" y="380" class="small">示意图：弯矩图横向偏移仅用于展示；数值标注为计算值。</text>
+</svg>
+<div class="note">关键数值：AB 的 A 端为 −3Fp·l/56、B 端为 0；AC 的 A 端为 +3Fp·l/56，中点为 −Fp·l/7，C 端为 +9Fp·l/56。</div>
+</section>
+
+<section>
+<h2>3. 剪力图 Q</h2>
+<p>剪力图在 AC 中点因集中荷载 Fp 发生跳跃；AB 无横向荷载，剪力为常数。</p>
+<svg viewBox="0 0 760 390" role="img" aria-label="刚架剪力图">
+  <path class="member" d="M180 65 H550 M180 65 V315"/>
+  <path class="axis" d="M180 65 H550 M180 65 V315"/>
+  <!-- AB constant shear -->
+  <path class="shear" d="M180 65 L180 45 L550 45 L550 65 Z"/>
+  <!-- AC: upper half negative, lower half positive, plotted to right for schematic -->
+  <path class="shear" d="M180 65 L180 115 L180 190 L180 65 Z" opacity="0"/>
+  <path class="shear" d="M180 65 H145 V190 H180 Z"/>
+  <path class="shear" d="M180 190 H235 V315 H180 Z"/>
+  <path class="dim" d="M145 190 H235 M180 190 H550"/>
+  <text x="350" y="38" class="green">AB：+3Fp/56</text>
+  <text x="35" y="130" class="green">AC 上半段</text>
+  <text x="35" y="150" class="green">−11Fp/28</text>
+  <text x="250" y="260" class="green">AC 下半段</text>
+  <text x="250" y="280" class="green">+17Fp/28</text>
+  <text x="195" y="184" class="red">中点跳跃 Fp</text>
+  <text x="180" y="45">A</text><text x="558" y="70">B</text><text x="158" y="338">C</text>
+  <text x="300" y="355" class="small">剪力正负按 AC 从 A 指向 C 的截面约定</text>
+</svg>
+<div class="note">AB：Q = +3Fp/56。AC：上半段 Q = −11Fp/28，下半段 Q = +17Fp/28。剪力跳跃量为 Fp。</div>
+</section>
+
+<section>
+<h2>4. 结果汇总</h2>
+<p><b>杆端弯矩（顺时针为正）：</b></p>
+<p>M<sub>AB</sub> = −3Fp·l/56；M<sub>AC</sub> = +3Fp·l/56；M<sub>CA</sub> = −9Fp·l/56；M<sub>BA</sub> = 0。</p>
+<p><b>剪力：</b>AB = +3Fp/56；AC 上段 = −11Fp/28；AC 下段 = +17Fp/28。</p>
+<p class="small">说明：本页是按给定的杆端弯矩及静力平衡结果绘制的示意内力图。正式作业誊图时，请保留所采用的截面正负号约定，并在图上标明关键数值。</p>
+</section>
+</main>
+</body>
+</html>

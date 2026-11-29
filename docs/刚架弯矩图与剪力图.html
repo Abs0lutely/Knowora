@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>平面刚架弯矩图与剪力图</title>
+<style>
+:root{--ink:#202938;--muted:#64748b;--line:#334155;--blue:#2563eb;--red:#dc2626;--green:#0f766e;--bg:#f5f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+main{max-width:1050px;margin:28px auto;padding:0 16px 40px}
+h1{font-size:clamp(22px,4vw,30px);margin:0 0 8px}
+.sub{color:var(--muted);line-height:1.7;margin:0 0 22px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 4px 18px #0f172a0a}
+h2{font-size:20px;margin:0 0 6px}
+.note{color:var(--muted);font-size:14px;line-height:1.7;margin:4px 0 12px}
+svg{width:100%;height:auto;display:block}
+.member{stroke:var(--line);stroke-width:5;stroke-linecap:round}
+.axis{stroke:#94a3b8;stroke-width:1.3;stroke-dasharray:5 5}
+.diagram{stroke:var(--red);stroke-width:3;fill:none;stroke-linejoin:round}
+.fill{fill:#fee2e2;opacity:.72;stroke:none}
+.shear{stroke:var(--blue);stroke-width:3;fill:none;stroke-linejoin:round}
+.sfill{fill:#dbeafe;opacity:.85;stroke:none}
+.label{font-size:15px;fill:var(--ink)}
+.small{font-size:13px;fill:var(--muted)}
+.load{stroke:var(--green);stroke-width:2.5;fill:none}
+.value{font-size:14px;font-weight:650;fill:var(--red)}
+.bluevalue{font-size:14px;font-weight:650;fill:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.metric{background:#f8fafc;border-radius:10px;padding:12px}
+.metric b{display:block;margin-bottom:5px}
+footer{color:var(--muted);font-size:13px;line-height:1.7;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>平面刚架：弯矩图 M 与剪力图 Q</h1>
+<p class="sub">AB = AC = l；A 为刚接节点；C 为固定端；B 为竖向滚动支座；柱 AC 中点受水平向右集中力 Fp。</p>
+
+<section class="panel">
+<h2>结构与荷载</h2>
+<p class="note">示意图不按比例绘制。B 端可水平移动、可转动，仅约束竖向位移。</p>
+<svg viewBox="0 0 760 350" role="img" aria-label="刚架结构和荷载示意图">
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#0f766e" stroke-width="1.5"/></marker></defs>
+  <line x1="180" y1="290" x2="180" y2="65" class="member"/>
+  <line x1="180" y1="65" x2="545" y2="65" class="member"/>
+  <line x1="145" y1="290" x2="215" y2="290" stroke="#334155" stroke-width="3"/>
+  <path d="M151 290 l-12 16 M163 290 l-12 16 M175 290 l-12 16 M187 290 l-12 16 M199 290 l-12 16" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="545" cy="65" r="5" fill="#334155"/>
+  <path d="M530 78 L560 78 L545 65 Z" fill="none" stroke="#334155" stroke-width="2"/>
+  <circle cx="538" cy="84" r="4" fill="none" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="552" cy="84" r="4" fill="none" stroke="#64748b" stroke-width="1.5"/>
+  <line x1="518" y1="91" x2="572" y2="91" stroke="#64748b" stroke-width="2"/>
+  <line x1="180" y1="177" x2="300" y2="177" class="load" marker-end="url(#arr)"/>
+  <circle cx="180" cy="177" r="4" fill="#0f766e"/>
+  <text x="310" y="182" class="label" fill="#0f766e">Fp</text>
+  <circle cx="180" cy="65" r="5" fill="#334155"/><text x="157" y="48" class="label">A</text>
+  <text x="555" y="61" class="label">B</text><text x="155" y="315" class="label">C</text>
+  <text x="195" y="124" class="small">l/2</text><text x="195" y="240" class="small">l/2</text>
+  <text x="360" y="48" class="small">l</text>
+  <text x="112" y="180" class="small">AC = l</text>
+  <text x="583" y="88" class="small">滚动铰支座</text>
+  <text x="72" y="335" class="small">C：固定支座</text>
+</svg>
+</section>
+
+<section class="panel">
+<h2>1. 弯矩图 M</h2>
+<p class="note">纵坐标表示弯矩大小；图形按比例示意，红色为弯矩图。柱 AC 在荷载点处弯矩连续，但剪力发生突变。</p>
+<svg viewBox="0 0 760 410" role="img" aria-label="刚架弯矩图">
+  <!-- frame baseline -->
+  <line x1="180" y1="335" x2="180" y2="55" class="axis"/>
+  <line x1="180" y1="55" x2="545" y2="55" class="axis"/>
+  <line x1="180" y1="335" x2="180" y2="55" class="member"/>
+  <line x1="180" y1="55" x2="545" y2="55" class="member"/>
+  <!-- column moment: C -13/32, midpoint +3/32, A +3/32; illustrative scale -->
+  <path d="M180 335 L55 335 L151 195 L151 55 L180 55" class="diagram"/>
+  <path d="M180 335 L55 335 L151 195 L151 55 L180 55 Z" class="fill"/>
+  <!-- beam moment: +3/32 at A to 0 at B, opposite side -->
+  <path d="M180 55 L180 26 L545 55" class="diagram"/>
+  <path d="M180 55 L180 26 L545 55 Z" class="fill"/>
+  <text x="25" y="326" class="value">−13Fp·l/32</text>
+  <text x="30" y="185" class="value">+3Fp·l/32</text>
+  <text x="191" y="19" class="value">+3Fp·l/32</text>
+  <text x="550" y="51" class="value">0</text>
+  <text x="160" y="351" class="label">C</text><text x="160" y="49" class="label">A</text><text x="550" y="62" class="label">B</text>
+  <text x="88" y="370" class="small">柱 AC：C 至中点线性变化；中点至 A 为常值</text>
+  <text x="350" y="92" class="small">梁 AB：A 至 B 线性变化</text>
+  <text x="190" y="202" class="small">荷载点</text>
+</svg>
+<div class="grid">
+  <div class="metric"><b>C 固定端</b>−13Fp·l/32</div>
+  <div class="metric"><b>柱 AC 中点、A 柱端</b>+3Fp·l/32</div>
+  <div class="metric"><b>A 梁端</b>+3Fp·l/32</div>
+  <div class="metric"><b>B 梁端</b>0</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>2. 剪力图 Q</h2>
+<p class="note">剪力采用各杆件局部坐标。柱 AC 的局部横向正方向与梁 AB 的局部横向正方向不同。</p>
+<svg viewBox="0 0 760 380" role="img" aria-label="刚架剪力图">
+  <line x1="180" y1="320" x2="180" y2="55" class="axis"/>
+  <line x1="180" y1="55" x2="545" y2="55" class="axis"/>
+  <line x1="180" y1="320" x2="180" y2="55" class="member"/>
+  <line x1="180" y1="55" x2="545" y2="55" class="member"/>
+  <!-- column shear: Fp below midpoint, zero above -->
+  <path d="M180 320 L70 320 L70 187 L180 187" class="shear"/>
+  <path d="M180 320 L70 320 L70 187 L180 187 Z" class="sfill"/>
+  <text x="22" y="260" class="bluevalue">+Fp</text>
+  <text x="92" y="145" class="bluevalue">0</text>
+  <!-- beam shear constant negative -->
+  <path d="M180 55 L180 100 L545 100 L545 55" class="shear"/>
+  <path d="M180 55 L180 100 L545 100 L545 55 Z" class="sfill"/>
+  <text x="320" y="125" class="bluevalue">−3Fp/32</text>
+  <text x="160" y="340" class="label">C</text><text x="160" y="48" class="label">A</text><text x="550" y="62" class="label">B</text>
+  <text x="190" y="191" class="small">荷载点：剪力跳变 Fp</text>
+  <text x="270" y="165" class="small">AB 全长为常值</text>
+  <text x="70" y="365" class="small">AC 下半段：+Fp；上半段：0</text>
+</svg>
+<div class="grid">
+  <div class="metric"><b>AC：C 至荷载点</b>+Fp</div>
+  <div class="metric"><b>AC：荷载点至 A</b>0</div>
+  <div class="metric"><b>AB：全段</b>−3Fp/32</div>
+</div>
+</section>
+<footer>
+计算假定：各杆件 EI 相同且为常数；忽略轴向变形，保留刚架侧移；B 端仅约束竖向位移。图形为示意比例图，数值标注为计算结果。若课程采用相反的弯矩或剪力正号约定，图形正负号会整体或按杆件局部坐标相应改变。
+</footer>
+</main>
+</body>
+</html>
