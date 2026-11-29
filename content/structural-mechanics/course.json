@@ -4,6 +4,7 @@
   "chapters": [
     { "id": "ch01-foundations", "title": "基础概念与简支梁内力图" },
     { "id": "ch02-force-method", "title": "力法与图乘法" },
-    { "id": "ch03-displacement-method", "title": "位移法" }
+    { "id": "ch03-displacement-method", "title": "位移法" },
+    { "id": "ch04-frame-force-diagrams", "title": "平面刚架弯矩图与剪力图" }
   ]
 }
