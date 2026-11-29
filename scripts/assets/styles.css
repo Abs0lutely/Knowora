@@ -1,0 +1,28 @@
+:root {
+  --bg: #0a0a0a;
+  --fg: #e0e0e0;
+  --accent: #ff6f61;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 2rem;
+}
+
+a, .btn { color: var(--accent); text-decoration: none; }
+
+a:hover, .btn:hover { opacity: .85; }
+
+.card {
+  background: #151515;
+  border-radius: .5rem;
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+
+.fade-in { opacity: 0; }

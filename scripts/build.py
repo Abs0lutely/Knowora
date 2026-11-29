@@ -451,8 +451,30 @@ def build(project_root: Path = ROOT, output_dir: Path = DIST_DIR) -> None:
         shutil.rmtree(output_dir)
     output_dir.mkdir(parents=True)
     shutil.copytree(CONTENT_DIR, output_dir / "content")
+    # Copy custom theme assets (dark theme, GSAP, init) from scripts/assets
+    custom_assets = ROOT / "scripts" / "assets"
+    if custom_assets.is_dir():
+        shutil.copytree(custom_assets, output_dir / "site/assets", dirs_exist_ok=True)
+
+    # Copy original site assets (if any) without overwriting custom ones
     if ASSETS_DIR.is_dir():
-        shutil.copytree(ASSETS_DIR, output_dir / "site/assets")
+        shutil.copytree(ASSETS_DIR, output_dir / "site/assets", dirs_exist_ok=True)
+
+    # Copy user‑generated teaching HTML files and inject CSS/JS references
+    docs_src = ROOT / "docs"
+    docs_dst = output_dir / "site" / "docs"
+    if docs_src.is_dir():
+        shutil.copytree(docs_src, docs_dst, dirs_exist_ok=True)
+        for html_file in docs_dst.rglob("*.html"):
+            content = html_file.read_text(encoding="utf-8")
+            if "<head>" in content:
+                inject = (
+                    "<link rel=\"stylesheet\" href=\"../assets/styles.css\">\n"
+                    "<script src=\"../assets/gsap.min.js\"></script>\n"
+                    "<script src=\"../assets/init.js\"></script>"
+                )
+                content = content.replace("<head>", f"<head>\n{inject}", 1)
+                html_file.write_text(content, encoding="utf-8")
 
     outputs: dict[Path, str] = {}
     home = output_dir / "index.html"

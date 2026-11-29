@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>平面刚架 M 图与剪力图</title>
+<style>
+  body{
+    margin:0;
+    padding:24px;
+    background:#f4f6f8;
+    font-family:"Microsoft YaHei", Arial, sans-serif;
+  }
+  h1{
+    text-align:center;
+    font-size:24px;
+    color:#1f2937;
+    margin:0 0 18px;
+  }
+  .wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:24px;
+    justify-content:center;
+  }
+  .card{
+    background:#fff;
+    border-radius:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,.10);
+    padding:16px 18px 10px;
+  }
+  .card h2{
+    font-size:18px;
+    margin:0 0 8px;
+    color:#111827;
+    text-align:center;
+  }
+  .note{
+    font-size:13px;
+    color:#4b5563;
+    text-align:center;
+    margin:0 0 8px;
+  }
+  svg{
+    display:block;
+    background:#fff;
+  }
+  .member{
+    stroke:#111827;
+    stroke-width:5;
+    stroke-linecap:round;
+  }
+  .axis{
+    stroke:#9ca3af;
+    stroke-width:1.2;
+    stroke-dasharray:5 5;
+  }
+  .node{
+    fill:#111827;
+  }
+  .node-white{
+    fill:#fff;
+    stroke:#111827;
+    stroke-width:2;
+  }
+  .mline{
+    fill:none;
+    stroke:#dc2626;
+    stroke-width:3;
+    stroke-linejoin:round;
+  }
+  .mline-fill{
+    fill:rgba(220,38,38,.12);
+    stroke:none;
+  }
+  .vline{
+    fill:none;
+    stroke:#2563eb;
+    stroke-width:3;
+    stroke-linejoin:round;
+  }
+  .vline-fill{
+    fill:rgba(37,99,235,.12);
+    stroke:none;
+  }
+  .dash{
+    stroke:#f59e0b;
+    stroke-width:1.5;
+    stroke-dasharray:4 4;
+  }
+  text{
+    font-size:14px;
+    fill:#111827;
+  }
+  .small{
+    font-size:12px;
+    fill:#374151;
+  }
+  .red{
+    fill:#dc2626;
+    font-weight:600;
+  }
+  .blue{
+    fill:#2563eb;
+    font-weight:600;
+  }
+  .arrow{
+    stroke:#111827;
+    stroke-width:2;
+    fill:none;
+  }
+</style>
+</head>
+<body>
+
+<h1>平面刚架：力矩分配法 M 图与剪力图</h1>
+
+<div class="wrap">
+
+  <!-- ================= M 图 ================= -->
+  <div class="card">
+    <h2>弯矩图 M</h2>
+    <p class="note">弯矩图按受拉侧绘制；纵坐标单位：Pl/56</p>
+
+    <svg width="620" height="470" viewBox="0 0 620 470">
+      <!-- 杆件 -->
+      <line x1="180" y1="100" x2="480" y2="100" class="member"/>
+      <line x1="180" y1="100" x2="180" y2="360" class="member"/>
+
+      <!-- 节点 -->
+      <circle cx="180" cy="100" r="6" class="node"/>
+      <circle cx="480" cy="100" r="6" class="node"/>
+      <circle cx="180" cy="360" r="6" class="node"/>
+      <circle cx="180" cy="230" r="4" class="node-white"/>
+
+      <!-- 节点标注 -->
+      <text x="164" y="88">A</text>
+      <text x="492" y="106">B</text>
+      <text x="156" y="384">C</text>
+      <text x="190" y="226">D</text>
+
+      <!-- 尺寸标注 -->
+      <line x1="180" y1="390" x2="480" y2="390" class="axis"/>
+      <text x="318" y="410" class="small">l</text>
+      <line x1="140" y1="100" x2="140" y2="360" class="axis"/>
+      <text x="112" y="236" class="small">l</text>
+
+      <!-- D 点集中力 P -->
+      <line x1="115" y1="230" x2="176" y2="230" class="arrow"/>
+      <polygon points="176,230 166,224 166,236" fill="#111827"/>
+      <text x="86" y="222" class="small">P=Fp</text>
+
+      <!-- ========== AB 杆弯矩图 ========== -->
+      <!-- AB：A 端 3Pl/56 画在上侧（受拉侧），B 端为 0 -->
+      <polygon points="180,55 480,100 180,100" class="mline-fill"/>
+      <polyline points="180,55 480,100" class="mline"/>
+      <circle cx="180" cy="55" r="3" fill="#dc2626"/>
+      <text x="206" y="46" class="red">3Pl/56</text>
+      <text x="470" y="88" class="small">0</text>
+
+      <!-- ========== AC 杆弯矩图 ========== -->
+      <!--
+        AC 杆弯矩：A=-3, D=+8, C=-9，单位 Pl/56
+        负弯矩画左侧，正弯矩画右侧。
+        A 端：x=180-3*15=135
+        D 点：x=180+8*15=300
+        C 端：x=180-9*15=45
+      -->
+      <polygon points="135,100 300,230 45,360 180,360 180,100" class="mline-fill"/>
+      <polyline points="135,100 300,230 45,360" class="mline"/>
+
+      <!-- 关键点 -->
+      <circle cx="135" cy="100" r="3" fill="#dc2626"/>
+      <circle cx="300" cy="230" r="3" fill="#dc2626"/>
+      <circle cx="45" cy="360" r="3" fill="#dc2626"/>
+
+      <!-- 数值标注 -->
+      <text x="92" y="88" class="red">3Pl/56</text>
+      <text x="306" y="224" class="red">8Pl/56 = Pl/7</text>
+      <text x="18" y="382" class="red">9Pl/56</text>
+
+      <!-- 反弯点位置示意 -->
+      <!-- 零点1：距A 3l/22，y=100+250*3/22≈134 -->
+      <circle cx="180" cy="134" r="3" fill="#f59e0b"/>
+      <text x="190" y="132" class="small">反弯点</text>
+      <!-- 零点2：距D 4l/17，y=230+125*4/17≈259.4 -->
+      <circle cx="180" cy="259" r="3" fill="#f59e0b"/>
+      <text x="190" y="270" class="small">反弯点</text>
+
+      <!-- 杆轴虚线辅助 -->
+      <line x1="180" y1="100" x2="180" y2="360" class="axis"/>
+
+      <!-- 图例 -->
+      <line x1="390" y1="400" x2="430" y2="400" stroke="#dc2626" stroke-width="3"/>
+      <text x="438" y="405" class="small">弯矩图（受拉侧）</text>
+    </svg>
+  </div>
+
+  <!-- ================= 剪力图 ================= -->
+  <div class="card">
+    <h2>剪力图 V</h2>
+    <p class="note">正剪力向右；AC 杆集中力处剪力突变</p>
+
+    <svg width="620" height="470" viewBox="0 0 620 470">
+      <!-- 杆件 -->
+      <line x1="180" y1="100" x2="480" y2="100" class="member"/>
+      <line x1="180" y1="100" x2="180" y2="360" class="member"/>
+
+      <!-- 节点 -->
+      <circle cx="180" cy="100" r="6" class="node"/>
+      <circle cx="480" cy="100" r="6" class="node"/>
+      <circle cx="180" cy="360" r="6" class="node"/>
+      <circle cx="180" cy="230" r="4" class="node-white"/>
+
+      <!-- 节点标注 -->
+      <text x="164" y="88">A</text>
+      <text x="492" y="106">B</text>
+      <text x="156" y="384">C</text>
+      <text x="190" y="226">D</text>
+
+      <!-- D 点集中力 P -->
+      <line x1="115" y1="230" x2="176" y2="230" class="arrow"/>
+      <polygon points="176,230 166,224 166,236" fill="#111827"/>
+      <text x="86" y="222" class="small">P=Fp</text>
+
+      <!-- ========== AB 杆剪力图 ========== -->
+      <!-- AB 杆剪力常值 3P/56，画在下方，纵坐标取 6px 示意 -->
+      <polygon points="180,100 480,100 480,112 180,112" class="vline-fill"/>
+      <polyline points="180,112 480,112" class="vline"/>
+      <text x="294" y="132" class="blue">V_AB = 3P/56</text>
+
+      <!-- ========== AC 杆剪力图 ========== -->
+      <!--
+        A-D 段：V=+11P/28，向右，画在杆右侧
+               偏移取 11*4=44px，x=180+44=224
+        D-C 段：V=-17P/28，向左，画在杆左侧
+               偏移取 17*4=68px，x=180-68=112
+      -->
+      <polygon points="180,100 224,100 224,230 112,230 112,360 180,360" class="vline-fill"/>
+      <polyline points="180,100 224,100 224,230" class="vline"/>
+      <polyline points="112,230 112,360 180,360" class="vline"/>
+      <!-- D 点剪力突变竖线 -->
+      <line x1="224" y1="230" x2="112" y2="230" class="vline"/>
+
+      <!-- 数值标注 -->
+      <text x="232" y="168" class="blue">V_AD = 11P/28 →</text>
+      <text x="14" y="300" class="blue">V_DC = 17P/28 ←</text>
+
+      <!-- 剪力方向箭头示意 -->
+      <line x1="200" y1="150" x2="232" y2="150" class="arrow" stroke="#2563eb"/>
+      <polygon points="232,150 222,144 222,156" fill="#2563eb"/>
+      <line x1="118" y1="320" x2="86" y2="320" class="arrow" stroke="#2563eb"/>
+      <polygon points="86,320 96,314 96,326" fill="#2563eb"/>
+
+      <!-- 杆轴虚线 -->
+      <line x1="180" y1="100" x2="180" y2="360" class="axis"/>
+
+      <!-- 图例 -->
+      <line x1="390" y1="400" x2="430" y2="400" stroke="#2563eb" stroke-width="3"/>
+      <text x="438" y="405" class="small">剪力图</text>
+    </svg>
+  </div>
+
+</div>
+
+</body>
+</html>

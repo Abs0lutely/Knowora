@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>颗粒级配曲线</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #eef2f7;
+    margin: 0;
+    padding: 24px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    padding: 28px 32px;
+    max-width: 880px;
+    width: 100%;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #1a2b4a; }
+  .sub { color: #7a8aa0; font-size: 13px; margin-bottom: 20px; }
+  svg { display: block; width: 100%; height: auto; }
+  .legend {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    margin-top: 18px; font-size: 14px; color: #334;
+  }
+  .legend .item { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .result {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+  }
+  .rbox {
+    background: #f4f7fb;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .rbox .label { font-size: 12px; color: #7a8aa0; }
+  .rbox .value { font-size: 18px; font-weight: 600; color: #1a2b4a; margin-top: 2px; }
+  .good { color: #16a34a !important; }
+  .bad { color: #dc2626 !important; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>颗粒级配曲线</h1>
+  <div class="sub">横坐标：粒径 d（mm，对数坐标）　纵坐标：小于该粒径的通过百分数 P（%）</div>
+  <div id="chart"></div>
+  <div class="legend">
+    <div class="item"><div class="dot" style="background:#2563eb"></div>级配曲线</div>
+    <div class="item"><div class="dot" style="background:#ef4444"></div>d₁₀ / d₃₀ / d₆₀ 取值点</div>
+  </div>
+  <div class="result" id="result"></div>
+</div>
+<script>
+// ===== 1. 筛分数据（粒径 mm，小于该粒径的通过百分数 %）=====
+const data = [
+  { d: 0.075, p: 8  },
+  { d: 0.25,  p: 25 },
+  { d: 0.5,   p: 40 },
+  { d: 1.0,   p: 60 },
+  { d: 2.0,   p: 72 },
+  { d: 5.0,   p: 85 },
+  { d: 10.0,  p: 95 },
+  { d: 20.0,  p: 100 }
+];
+
+// ===== 2. 画布参数 =====
+const W = 800, H = 540;
+const M = { top: 30, right: 30, bottom: 60, left: 70 };
+const PW = W - M.left - M.right;
+const PH = H - M.top - M.bottom;
+
+const dMin = 0.05, dMax = 50;
+const lMin = Math.log10(dMin), lMax = Math.log10(dMax);
+
+const sx = d => M.left + (Math.log10(d) - lMin) / (lMax - lMin) * PW;
+const sy = p => M.top + (1 - p / 100) * PH;
+
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs) => {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+};
+
+const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, xmlns: NS });
+svg.appendChild(el('rect', { x: 0, y: 0, width: W, height: H, fill: '#fff' }));
+svg.appendChild(el('rect', {
+  x: M.left, y: M.top, width: PW, height: PH,
+  fill: '#fbfdff', stroke: '#d8e2ee'
+}));
+
+// ===== 3. 坐标网格 =====
+const xTicks = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+for (const t of xTicks) {
+  const x = sx(t);
+  svg.appendChild(el('line', {
+    x1: x, y1: M.top, x2: x, y2: M.top + PH,
+    stroke: '#eef3f9', 'stroke-width': 1
+  }));
+  const label = t >= 1 ? String(t) : (t < 0.1 ? t.toFixed(2) : t.toFixed(1));
+  const te = el('text', {
+    x, y: M.top + PH + 22, 'text-anchor': 'middle',
+    'font-size': 12, fill: '#5b6b82', 'font-family': 'inherit'
+  });
+  te.textContent = label;
+  svg.appendChild(te);
+}
+
+for (let p = 0; p <= 100; p += 10) {
+  const y = sy(p);
+  svg.appendChild(el('line', {
+    x1: M.left, y1: y, x2: M.left + PW, y2: y,
+    stroke: (p === 0 || p === 100) ? '#cbd6e4' : '#eef3f9',
+    'stroke-width': 1
+  }));
+  const te = el('text', {
+    x: M.left - 12, y: y + 4, 'text-anchor': 'end',
+    'font-size': 12, fill: '#5b6b82', 'font-family': 'inherit'
+  });
+  te.textContent = p;
+  svg.appendChild(te);
+}
+
+// ===== 4. 坐标轴标题 =====
+const xt = el('text', {
+  x: M.left + PW / 2, y: H - 15, 'text-anchor': 'middle',
+  'font-size': 13, fill: '#334', 'font-family': 'inherit'
+});
+xt.textContent = '粒径 d (mm)';
+svg.appendChild(xt);
+
+const ycx = 20, ycy = M.top + PH / 2;
+const yt = el('text', {
+  x: ycx, y: ycy, 'text-anchor': 'middle',
+  'font-size': 13, fill: '#334', 'font-family': 'inherit',
+  transform: `rotate(-90 ${ycx} ${ycy})`
+});
+yt.textContent = '小于某粒径的通过百分数 P (%)';
+svg.appendChild(yt);
+
+// ===== 5. 级配曲线与数据点 =====
+const points = data.map(d => [sx(d.d), sy(d.p)]);
+const pathD = points.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+svg.appendChild(el('path', {
+  d: pathD, fill: 'none', stroke: '#2563eb', 'stroke-width': 2.5,
+  'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+}));
+
+for (const d of data) {
+  svg.appendChild(el('circle', {
+    cx: sx(d.d), cy: sy(d.p), r: 4,
+    fill: '#fff', stroke: '#2563eb', 'stroke-width': 2
+  }));
+}
+
+// ===== 6. 半对数插值求 d10 / d30 / d60 =====
+function findD(p) {
+  for (let i = 1; i < data.length; i++) {
+    if (data[i-1].p <= p && data[i].p >= p) {
+      const t = (p - data[i-1].p) / (data[i].p - data[i-1].p);
+      const ld = Math.log10(data[i-1].d) + t * (Math.log10(data[i].d) - Math.log10(data[i-1].d));
+      return Math.pow(10, ld);
+    }
+  }
+  return null;
+}
+
+const d10 = findD(10);
+const d30 = findD(30);
+const d60 = findD(60);
+const Cu = d60 / d10;
+const Cc = (d30 * d30) / (d10 * d60);
+
+// ===== 7. 标注 d10 / d30 / d60 =====
+for (const [d, p, label] of [[d10, 10, 'd₁₀'], [d30, 30, 'd₃₀'], [d60, 60, 'd₆₀']]) {
+  const x = sx(d), y = sy(p);
+
+  svg.appendChild(el('line', {
+    x1: M.left, y1: y, x2: x, y2: y,
+    stroke: '#ef4444', 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: 0.55
+  }));
+  svg.appendChild(el('line', {
+    x1: x, y1: y, x2: x, y2: M.top + PH,
+    stroke: '#ef4444', 'stroke-width': 1, 'stroke-dasharray': '4 4', opacity: 0.55
+  }));
+
+  svg.appendChild(el('circle', {
+    cx: x, cy: y, r: 5.5, fill: '#ef4444', stroke: '#fff', 'stroke-width': 2
+  }));
+
+  const te = el('text', {
+    x: x + 10, y: y - 12,
+    'font-size': 12, fill: '#dc2626', 'font-weight': 600, 'font-family': 'inherit'
+  });
+  te.textContent = `${label} = ${d.toFixed(3)} mm`;
+  svg.appendChild(te);
+}
+
+// ===== 8. 插入页面 =====
+document.getElementById('chart').appendChild(svg);
+
+// ===== 9. 结果面板 =====
+const fmt = (v, n = 3) => v.toFixed(n);
+const good = Cu >= 5 && Cc >= 1 && Cc <= 3;
+
+document.getElementById('result').innerHTML = `
+  <div class="rbox"><div class="label">d₁₀</div><div class="value">${fmt(d10)} mm</div></div>
+  <div class="rbox"><div class="label">d₃₀</div><div class="value">${fmt(d30)} mm</div></div>
+  <div class="rbox"><div class="label">d₆₀</div><div class="value">${fmt(d60)} mm</div></div>
+  <div class="rbox"><div class="label">不均匀系数 Cᵤ</div><div class="value">${fmt(Cu, 2)}</div></div>
+  <div class="rbox"><div class="label">曲率系数 C_c</div><div class="value">${fmt(Cc, 2)}</div></div>
+  <div class="rbox"><div class="label">级配评价</div>
+    <div class="value ${good ? 'good' : 'bad'}">${good ? '级配良好' : '级配不良'}</div>
+  </div>
+`;
+</script>
+</body>
+</html>
