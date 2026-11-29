@@ -13,9 +13,7 @@
     "二阶效应"
   ],
   "prerequisites": [],
-  "related": [
-    "structure-design/eccentric-column-symmetric-reinforcement"
-  ],
+  "related": [],
   "source": "讲义注明采用 GB 50010-2010（2015 年版）体系公式，教材名待补充",
   "review": {
     "status": "unreviewed",
@@ -781,6 +779,8 @@ function calcXi(xi){
     s+=row('偏心类型',badge(r.big,'大偏心','小偏心'));
     if(!r.big){
       s+='<p class="msg">eᵢ ≤ 0.3h₀，本页的大偏心公式不适用，要用小偏心公式。</p>';
+    }else if(r.As===undefined){
+      s+='<p class="msg">按题型 B 无法由当前输入求得 As。请核对输入和公式适用条件。</p>';
     }else{
       s+=row('e',f1(r.e)+' mm');
       s+=row('A′s',f0(r.Asc)+' mm²');
