@@ -1,0 +1,1 @@
+Shared styles and scripts are served from `css/` and `js/`. Self-hosted fonts and MathJax are under `fonts/` and `mathjax/`; see `THIRD_PARTY_NOTICES.md` for versions and license files. Add future shared runtime assets here and keep their references relative so the site works under the GitHub Pages project path.
