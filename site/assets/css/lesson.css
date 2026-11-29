@@ -1,0 +1,94 @@
+/* This stylesheet applies only to the published copy of a standalone lesson. */
+
+body:has(> #knowora-reader-nav) { flex-wrap: wrap; }
+
+#knowora-reader-nav, #knowora-reader-details {
+  all: revert;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto 1rem;
+  flex: 0 0 100%;
+  font: 500 .875rem/1.45 system-ui, "Microsoft YaHei", sans-serif;
+}
+
+#knowora-reader-nav {
+  padding: .48rem clamp(.75rem, 2.5vw, 1.4rem);
+  border-radius: 0 0 8px 8px;
+  background: #111d31;
+  color: #dceaff;
+}
+
+#knowora-reader-nav .knowora-reader-inner, #knowora-reader-nav .knowora-reader-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .75rem;
+}
+
+#knowora-reader-nav .knowora-reader-pager { margin-inline-start: auto; }
+
+#knowora-reader-nav a {
+  all: revert;
+  display: inline-block;
+  box-sizing: border-box;
+  padding: .33rem .2rem;
+  border-radius: 3px;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+}
+
+#knowora-reader-nav a:hover { text-decoration: underline; }
+#knowora-reader-nav a:focus-visible { outline: 2px solid #a4cfff; outline-offset: 2px; }
+#knowora-reader-nav a.knowora-reader-brand { color: #fff; font-weight: 750; white-space: nowrap; }
+#knowora-reader-nav .knowora-reader-brand span { font-size: .74rem; margin-inline-start: .18rem; color: #b6c8e4; }
+
+#knowora-reader-details {
+  margin-block: 2rem 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid #95a9c54d;
+  border-radius: 8px;
+  background: #edf3fa;
+  color: #354966;
+}
+
+#knowora-reader-details p { margin: .3rem 0; color: inherit; font: inherit; }
+#knowora-reader-details strong { color: #253e60; }
+#knowora-reader-details a { color: #1c527d; text-decoration: underline; }
+
+body:has(> #knowora-reader-nav) > .wrap > .card:has(> svg[viewBox]) {
+  box-sizing: border-box;
+  flex: 1 1 min(100%, 34rem);
+  min-width: 0;
+  max-width: 100%;
+}
+
+body:has(> #knowora-reader-nav) > .wrap > .card > svg[viewBox] {
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 960px) {
+  body:has(> #knowora-reader-nav) > :is(main, .wrap, .container, .page, .layout, .app) {
+    box-sizing: border-box;
+    max-width: min(100%, 1280px);
+  }
+
+  body:has(> #knowora-reader-nav) > .card:has(#chart) {
+    box-sizing: border-box;
+    max-width: min(100%, 1180px);
+  }
+
+  body:has(> #knowora-reader-nav) > :is(main, .wrap, .container, .page, .layout, .app) :is(p, li) {
+    max-inline-size: 92ch;
+  }
+}
+
+@media (max-width: 540px) {
+  #knowora-reader-nav { margin-bottom: .7rem; padding: .38rem .58rem; font-size: .79rem; }
+  #knowora-reader-nav .knowora-reader-inner, #knowora-reader-nav .knowora-reader-pager { gap: .15rem .5rem; }
+  #knowora-reader-nav a { padding-block: .4rem; }
+  #knowora-reader-nav .knowora-reader-brand span { display: none; }
+}

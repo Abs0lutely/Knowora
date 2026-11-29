@@ -65,6 +65,75 @@ class Course:
     documents: list[Document]
 
 
+class LessonMarkup(HTMLParser):
+    """Locate lesson markup without rewriting the author's HTML, CSS, or scripts."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__()
+        self.line_starts = [0, *(match.end() for match in re.finditer("\n", source))]
+        self.head_open_end: int | None = None
+        self.head_end: int | None = None
+        self.body_start: int | None = None
+        self.body_open_end: int | None = None
+        self.body_end: int | None = None
+        self.document_start = 0
+        self.has_charset = False
+        self.has_doctype = False
+        self.has_viewport = False
+        self.has_metadata = False
+        self.capture: str | None = None
+        self.labels: dict[str, list[str]] = {}
+        self.feed(source)
+        self.close()
+
+    def source_offset(self) -> int:
+        line, column = self.getpos()
+        return self.line_starts[line - 1] + column
+
+    def handle_decl(self, decl: str) -> None:
+        if decl.lower().startswith("doctype "):
+            self.has_doctype = True
+            self.document_start = self.source_offset() + len(decl) + 3
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        fields = dict(attrs)
+        if tag == "html":
+            self.document_start = self.source_offset() + len(self.get_starttag_text())
+        elif tag == "head" and self.head_open_end is None:
+            self.head_open_end = self.source_offset() + len(self.get_starttag_text())
+        elif tag == "body" and self.body_start is None:
+            self.body_start = self.source_offset()
+            self.body_open_end = self.body_start + len(self.get_starttag_text())
+        elif tag == "meta":
+            self.has_viewport |= (fields.get("name") or "").lower() == "viewport"
+            self.has_charset |= "charset" in fields or (fields.get("http-equiv") or "").lower() == "content-type"
+        elif tag == "script" and fields.get("id") == "doc-meta":
+            self.has_metadata = True
+        elif tag in {"title", "h1"} and tag not in self.labels:
+            self.capture = tag
+            self.labels[tag] = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "head" and self.head_end is None:
+            self.head_end = self.source_offset()
+        elif tag == "body":
+            self.body_end = self.source_offset()
+        elif tag == self.capture:
+            self.capture = None
+
+    def handle_data(self, data: str) -> None:
+        if self.capture:
+            self.labels[self.capture].append(data)
+
+    @property
+    def title(self) -> str:
+        for tag in ("title", "h1"):
+            title = " ".join("".join(self.labels.get(tag, [])).split())
+            if title:
+                return title
+        return ""
+
+
 def rel_url(from_file: Path, target: Path) -> str:
     """Return a browser-friendly relative URL between output paths."""
     return quote(Path(os.path.relpath(target, from_file.parent)).as_posix(), safe="/.-_~")
@@ -115,11 +184,24 @@ def parse_metadata(path: Path, course_id: str, chapter_ids: set[str]) -> dict[st
         fail(f"Cannot read {relative(path)}: {exc}")
     match = META_PATTERN.search(text)
     if not match:
-        fail(f"Missing doc-meta block in {relative(path)}")
-    try:
-        metadata = json.loads(match.group(1))
-    except json.JSONDecodeError as exc:
-        fail(f"Invalid doc-meta JSON in {relative(path)}: {exc}")
+        markup = LessonMarkup(text)
+        if markup.has_metadata:
+            fail(f"Invalid doc-meta block in {relative(path)}; expected type=application/json")
+        first_known_date = dt.date.fromtimestamp(path.stat().st_mtime).isoformat()
+        metadata = {
+            "title": markup.title or path.stem.replace("-", " "),
+            "course": course_id,
+            "chapter": path.parent.name,
+            "tags": [],
+            "source": "待补充",
+            "review": {"status": "unreviewed"},
+            "created": git_modified_date(path, first_known_date),
+        }
+    else:
+        try:
+            metadata = json.loads(match.group(1))
+        except json.JSONDecodeError as exc:
+            fail(f"Invalid doc-meta JSON in {relative(path)}: {exc}")
     if not isinstance(metadata, dict):
         fail(f"Expected doc-meta to be a JSON object in {relative(path)}")
 
@@ -324,6 +406,7 @@ def esc(value: Any) -> str:
 
 def page_shell(title: str, body: str, page_path: Path, root: Path) -> str:
     css = rel_url(page_path, root / "site/assets/css/site.css")
+    home = rel_url(page_path, root / "index.html")
     return f'''<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -334,7 +417,10 @@ def page_shell(title: str, body: str, page_path: Path, root: Path) -> str:
   <link rel="stylesheet" href="{css}">
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="{rel_url(page_path, root / 'index.html')}">Knowora</a><nav aria-label="主导航"><a href="{rel_url(page_path, root / 'index.html')}">首页</a><a href="{rel_url(page_path, root / 'tags/index.html')}">标签</a><a href="{rel_url(page_path, root / 'recent/index.html')}">最近更新</a></nav></header>
+  <header class="site-header"><div class="header-inner">
+    <a class="brand" href="{home}" aria-label="Knowora 首页"><span class="brand-mark" aria-hidden="true"></span>Knowora</a>
+    <nav aria-label="主导航"><a href="{home}#courses">课程</a><a href="{rel_url(page_path, root / 'tags/index.html')}">标签</a><a href="{rel_url(page_path, root / 'recent/index.html')}">最近更新</a><a class="nav-search" href="{rel_url(page_path, root / 'search/index.html')}">搜索</a></nav>
+  </div></header>
   <main class="container">{body}</main>
   <footer class="site-footer">面向大学生自学的知识点网站 · 内容持续整理中</footer>
 </body>
@@ -342,8 +428,7 @@ def page_shell(title: str, body: str, page_path: Path, root: Path) -> str:
 
 
 def document_link(doc: Document, page: Path, root: Path) -> str:
-    wrapper = root / "docs" / doc.course / f"{doc.path.stem}.html"
-    return f'<a href="{rel_url(page, wrapper)}">{esc(doc.title)}</a>'
+    return f'<a href="{rel_url(page, root / doc.path.relative_to(ROOT))}">{esc(doc.title)}</a>'
 
 
 def grouped_course_content(course: Course, page: Path, root: Path) -> str:
@@ -360,14 +445,40 @@ def grouped_course_content(course: Course, page: Path, root: Path) -> str:
 
 def render_homepage(courses: list[Course], page: Path, root: Path) -> str:
     cards = []
-    for course in courses:
+    for course in sorted(courses, key=lambda item: (item.id == "tools", item.id != "structural-mechanics", item.id)):
         href = rel_url(page, root / "courses" / course.id / "index.html")
+        examples = "".join(f"<li>{document_link(doc, page, root)}</li>" for doc in course.documents[:3])
+        lessons = f'<ul class="course-preview">{examples}</ul>' if examples else '<p class="empty">待补充</p>'
         cards.append(
-            f'<section class="card course-card"><div class="course-heading"><h2><a href="{href}">{esc(course.data["name"])}</a></h2>'
-            f'<span>{len(course.documents)} 篇文档</span></div>{grouped_course_content(course, page, root)}</section>'
+            f'<article class="course-card" data-course="{esc(course.id)}">'
+            f'<div class="course-card-top"><span class="course-symbol" aria-hidden="true"></span><span>{len(course.documents)} 篇讲义</span></div>'
+            f'<h3><a class="course-title" href="{href}">{esc(course.data["name"])} <span aria-hidden="true">↗</span></a></h3>'
+            f'{lessons}</article>'
         )
     search_path = rel_url(page, root / "search/index.html")
-    body = '<section class="hero"><p class="eyebrow">大学生自学知识库</p><h1>把复杂知识点，拆开学清楚。</h1><p>按课程和主题整理的自包含讲解与互动练习。</p><form class="search-form" action="' + search_path + '"><label class="visually-hidden" for="home-search">搜索知识点</label><input id="home-search" name="q" type="search" placeholder="搜索知识点或标签"><button>搜索</button></form></section><div class="page-heading"><h2>课程与教程</h2></div>' + "".join(cards)
+    chart_js = rel_url(page, root / "site/assets/js/frame-diagram.js")
+    tags = {tag for course in courses for doc in course.documents for tag in doc.metadata["tags"]}
+    shortcuts = "".join(
+        f'<a href="{search_path}?q={quote(tag)}">{tag}</a>'
+        for tag in ("位移法", "角焊缝", "颗粒级配") if tag in tags
+    )
+    topics = f'<div class="hero-topics" aria-label="常用主题">{shortcuts}</div>' if shortcuts else ""
+    body = f'''<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">工程课程自学知识库</p>
+    <h1 id="hero-title">把复杂知识点，<br><em>拆开学清楚。</em></h1>
+    <p class="hero-description">从受力图到配筋计算，用图解、例题和互动讲义学会工程课程。</p>
+    <form class="search-form" action="{search_path}"><label class="visually-hidden" for="home-search">搜索知识点</label><input id="home-search" name="q" type="search" placeholder="搜索知识点、课程或标签" required><button>搜索 <span aria-hidden="true">↗</span></button></form>
+    {topics}
+  </div>
+  <figure class="hero-figure">
+    <canvas id="hero-diagram" role="img" aria-label="门式刚架在水平荷载下向右变形的示意图"></canvas>
+    <figcaption><span>门式刚架 · 受力与变形</span><span class="figure-legend"><span>结构原形</span><span>变形示意</span></span></figcaption>
+  </figure>
+</section>
+<section id="courses" aria-labelledby="course-list-title"><div class="page-heading section-heading"><h2 id="course-list-title">课程与教程</h2><p>{len(courses)} 个栏目 · {sum(len(course.documents) for course in courses)} 篇讲义</p></div>
+<div class="course-grid">{"".join(cards)}</div></section>
+<script src="{chart_js}" defer></script>'''
     return page_shell("首页", body, page, root)
 
 
@@ -405,36 +516,92 @@ def render_search_page(page: Path, root: Path) -> str:
     return page_shell("搜索", body, page, root)
 
 
+def enhance_lesson(source: str, navigation: str, details: str, css: str) -> str:
+    markup = LessonMarkup(source)
+    insertions: dict[int, list[str]] = {}
+
+    def insert(position: int, text: str) -> None:
+        insertions.setdefault(position, []).append(text)
+
+    if not markup.has_doctype:
+        insert(0, "<!doctype html>\n")
+    if not markup.has_charset:
+        position = markup.head_open_end if markup.head_open_end is not None else markup.document_start
+        insert(position, '\n<meta charset="utf-8">')
+    position = next(
+        part for part in (markup.head_end, markup.body_start, markup.head_open_end, markup.document_start)
+        if part is not None
+    )
+    if not markup.has_viewport:
+        insert(position, '\n<meta name="viewport" content="width=device-width, initial-scale=1">')
+    insert(position, f'\n<link rel="stylesheet" href="{css}">\n')
+    content_start = next(
+        part for part in (markup.body_open_end, markup.head_end, position) if part is not None
+    )
+    if markup.body_open_end is None and markup.head_end is not None:
+        content_start = source.index(">", markup.head_end) + 1
+    insert(content_start, f"\n{navigation}\n")
+    insert(markup.body_end if markup.body_end is not None else len(source), f"\n{details}\n")
+    for position, parts in sorted(insertions.items(), reverse=True):
+        source = source[:position] + "".join(parts) + source[position:]
+    return source
+
+
 def render_document(doc: Document, course: Course, all_docs: dict[str, Document], page: Path, root: Path) -> str:
-    content_path = root / doc.path.relative_to(ROOT)
-    iframe_src = rel_url(page, content_path)
-    course_page = root / "courses" / course.id / "index.html"
-    chapter_title = next(ch["title"] for ch in course.data["chapters"] if ch["id"] == doc.chapter)
-    refs: list[str] = []
+    home = rel_url(page, root / "index.html")
+    course_url = rel_url(page, root / "courses" / course.id / "index.html")
+    css = rel_url(page, root / "site/assets/css/lesson.css")
+    position = course.documents.index(doc)
+    pager = []
+    for index, relation, label in ((position - 1, "prev", "← 上一篇"), (position + 1, "next", "下一篇 →")):
+        if 0 <= index < len(course.documents):
+            neighbor = course.documents[index]
+            url = rel_url(page, root / neighbor.path.relative_to(ROOT))
+            pager.append(f'<a rel="{relation}" href="{url}" title="{esc(neighbor.title)}">{label}</a>')
+
+    navigation = f"""<nav id="knowora-reader-nav" aria-label="讲义导航">
+  <div class="knowora-reader-inner"><a class="knowora-reader-brand" href="{home}" aria-label="Knowora 首页">Knowora <span>首页</span></a>
+  <a class="knowora-reader-course" href="{course_url}">{esc(course.data['name'])}</a>
+  <div class="knowora-reader-pager">{''.join(pager)}</div></div>
+</nav>"""
+    refs = []
     for field, label in (("prerequisites", "前置知识"), ("related", "相关知识点")):
-        docs = [all_docs[ref] for ref in doc.metadata[field]]
-        if docs:
-            links = "、".join(document_link(item, page, root) for item in docs)
-            refs.append(f'<section class="meta-section"><h2>{label}</h2><p>{links}</p></section>')
-    course_docs = course.documents
-    position = course_docs.index(doc)
-    pager: list[str] = []
-    if position:
-        pager.append(f'<a rel="prev" href="{rel_url(page, root / "docs" / course.id / (course_docs[position - 1].path.stem + ".html"))}">← {esc(course_docs[position - 1].title)}</a>')
-    if position + 1 < len(course_docs):
-        pager.append(f'<a rel="next" href="{rel_url(page, root / "docs" / course.id / (course_docs[position + 1].path.stem + ".html"))}">{esc(course_docs[position + 1].title)} →</a>')
-    status = doc.metadata["review"]["status"]
-    status_text = "已校对" if status == "reviewed" else "尚未校对"
+        links = "、".join(document_link(all_docs[ref], page, root) for ref in doc.metadata[field])
+        if links:
+            refs.append(f"<div><strong>{label}</strong><p>{links}</p></div>")
+    status = "已校对" if doc.metadata["review"]["status"] == "reviewed" else "尚未校对"
     issue_title = quote(f"{doc.title}：内容反馈", safe="")
     issue_body = quote(f"文档：{REPO_URL}/blob/main/{relative(doc.path)}\n\n反馈内容：\n", safe="")
     issue_url = f"{REPO_URL}/issues/new?title={issue_title}&body={issue_body}"
-    body = f'''<div class="breadcrumbs"><a href="{rel_url(page, root / 'index.html')}">首页</a> / <a href="{rel_url(page, course_page)}">{esc(course.data['name'])}</a> / {esc(chapter_title)}</div>
-<div class="doc-heading"><div><p class="eyebrow">{esc(course.data['name'])} · {esc(chapter_title)}</p><h1>{esc(doc.title)}</h1></div><span class="review-status">{status_text}</span></div>
-<iframe class="document-frame" title="{esc(doc.title)}" src="{iframe_src}" loading="eager"></iframe>
-<script>const frame=document.querySelector('.document-frame');frame.addEventListener('load',()=>{{try{{const resize=()=>{{frame.style.height=Math.max(640,frame.contentDocument.documentElement.scrollHeight+16)+'px';}};resize();new ResizeObserver(resize).observe(frame.contentDocument.documentElement);}}catch(e){{}}}});</script>
-<section class="doc-details">{''.join(refs)}<p class="source-note">依据：{esc(doc.metadata['source'])}</p><a class="report-link" href="{issue_url}" target="_blank" rel="noopener">报错或反馈</a></section>
-<nav class="doc-pager" aria-label="上一篇和下一篇">{''.join(pager)}</nav>'''
-    return page_shell(doc.title, body, page, root)
+    details = f"""<footer id="knowora-reader-details">
+  {''.join(refs)}
+  <p>{status} · 依据：{esc(doc.metadata['source'])}</p>
+  <a href="{esc(issue_url)}" target="_blank" rel="noopener">报错或反馈</a>
+</footer>"""
+    return enhance_lesson(doc.path.read_text(encoding="utf-8"), navigation, details, css)
+
+
+def render_document_redirect(doc: Document, page: Path, root: Path) -> str:
+    target = rel_url(page, root / doc.path.relative_to(ROOT))
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{esc(doc.title)} · Knowora</title>
+  <link rel="canonical" href="{target}">
+  <noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
+</head>
+<body>
+  <p><a href="{target}">打开讲义 · {esc(doc.title)}</a></p>
+  <script>
+    const destination = new URL(document.querySelector("a").href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
+</body>
+</html>"""
 
 
 def build(project_root: Path = ROOT, output_dir: Path = DIST_DIR) -> None:
@@ -461,8 +628,10 @@ def build(project_root: Path = ROOT, output_dir: Path = DIST_DIR) -> None:
         course_page = output_dir / "courses" / course.id / "index.html"
         outputs[course_page] = render_course(course, course_page, output_dir)
         for doc in course.documents:
-            wrapper = output_dir / "docs" / course.id / f"{doc.path.stem}.html"
-            outputs[wrapper] = render_document(doc, course, all_docs, wrapper, output_dir)
+            lesson = output_dir / doc.path.relative_to(ROOT)
+            outputs[lesson] = render_document(doc, course, all_docs, lesson, output_dir)
+            legacy_page = output_dir / "docs" / course.id / f"{doc.path.stem}.html"
+            outputs[legacy_page] = render_document_redirect(doc, legacy_page, output_dir)
     tag_page = output_dir / "tags/index.html"
     outputs[tag_page] = render_tags(courses, tag_page, output_dir)
     recent_page = output_dir / "recent/index.html"
@@ -484,7 +653,7 @@ def build(project_root: Path = ROOT, output_dir: Path = DIST_DIR) -> None:
                 "chapter": chapter,
                 "tags": doc.metadata["tags"],
                 "source": doc.metadata["source"],
-                "url": f"docs/{doc.course}/{doc.path.stem}.html",
+                "url": rel_url(home, output_dir / doc.path.relative_to(ROOT)),
             })
     (output_dir / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Built {len(all_docs)} documents across {len(courses)} courses into {output_dir}")
