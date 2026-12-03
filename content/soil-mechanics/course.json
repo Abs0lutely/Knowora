@@ -5,6 +5,10 @@
     {
       "id": "ch01-soil-classification",
       "title": "土的颗粒级配"
+    },
+    {
+      "id": "ch02-foundation-settlement",
+      "title": "地基沉降计算"
     }
   ]
 }
