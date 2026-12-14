@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>钢结构设计原理期末图解 · Study Atlas</title>
+<style>/* Layout concept: a registry workbench. One sticky tab bar over full-height tools, with the mind map as the home surface. */
+:root{
+--bg:#E7EEEB;--surface:#F7FBF9;--surface2:#DBE6E1;--ink:#13302B;--muted:#4C625B;--line:#BFCFC8;
+--accent:#0B6B5E;--on-accent:#FFFFFF;--warn:#96540A;--warn-bg:#F6E7CF;--good:#17703F;--good-bg:#D5EEDF;--bad:#AD322B;--bad-bg:#F8DEDB;
+--t1:#2A62A8;--t2:#0B7A6B;--t3:#826300;--t4:#6B4AA8;--t5:#AE3C67;--t6:#BB5015;--on-th:#FFFFFF;
+--display:"Zilla Slab",Rockwell,"Roboto Slab",Georgia,serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace;
+--r:6px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#0F1C1A;--surface:#162825;--surface2:#203733;--ink:#E3EFEB;--muted:#A0B6AF;--line:#30504A;
+--accent:#55C9B4;--on-accent:#08201B;--warn:#E7AE57;--warn-bg:#3A2C14;--good:#68D198;--good-bg:#173526;--bad:#F18A82;--bad-bg:#40201E;
+--t1:#86B5F0;--t2:#55C9B4;--t3:#DBBC52;--t4:#BBA2EE;--t5:#EF93B6;--t6:#F2A673;--on-th:#0B1B18;color-scheme:dark}}
+:root[data-theme="dark"]{
+--bg:#0F1C1A;--surface:#162825;--surface2:#203733;--ink:#E3EFEB;--muted:#A0B6AF;--line:#30504A;
+--accent:#55C9B4;--on-accent:#08201B;--warn:#E7AE57;--warn-bg:#3A2C14;--good:#68D198;--good-bg:#173526;--bad:#F18A82;--bad-bg:#40201E;
+--t1:#86B5F0;--t2:#55C9B4;--t3:#DBBC52;--t4:#BBA2EE;--t5:#EF93B6;--t6:#F2A673;--on-th:#0B1B18;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+
+/* Top bar */
+.bar{display:flex;align-items:center;gap:16px;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;flex-direction:column;line-height:1.1;flex:none}
+.brand b{font:700 1.15rem var(--display)}
+.brand span{font:500 .68rem var(--mono);color:var(--muted);letter-spacing:.04em}
+.tabs{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.tabs button{border:0;background:none;padding:8px 12px;border-radius:var(--r);white-space:nowrap;color:var(--muted);font-weight:600}
+.tabs button:hover{background:var(--surface2);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent)}
+.iconbtn{border:1px solid var(--line);background:none;border-radius:var(--r);padding:6px 10px;color:var(--muted);flex:none}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow-y:auto}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+.lede{color:var(--muted);max-width:65ch;margin:6px 0 0}
+h1.page{font-size:2rem}
+
+/* Buttons and fields */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 14px;font-weight:600}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.field{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;min-width:0}
+.spread{justify-content:space-between}
+
+/* Map */
+#v-map{overflow:hidden;display:flex}
+.mapstage{flex:1;min-width:0;position:relative;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+#mapsvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#mapsvg.drag{cursor:grabbing}
+.tool{position:absolute;left:max(12px,env(safe-area-inset-left,0px));top:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.tool>*{pointer-events:auto}
+.tool .btn{padding:6px 10px;font-size:.88rem}
+.tool .field{padding:6px 10px;font-size:.88rem;width:180px}
+.legend{position:absolute;left:max(12px,env(safe-area-inset-left,0px));bottom:10px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:var(--r);max-width:calc(100% - 24px)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.n{cursor:pointer}
+.n rect{fill:var(--surface);stroke:var(--tc);stroke-width:1.2}
+.n text{fill:var(--ink);font:500 13px var(--body);dominant-baseline:central}
+.n.d0 rect{fill:var(--ink);stroke:var(--ink)}
+.n.d0 text{fill:var(--bg);font:700 16px var(--display)}
+.n.d1 rect{fill:var(--tc);stroke:var(--tc)}
+.n.d1 text{fill:var(--on-th);font:600 14px var(--body)}
+.n.d2 text{font-weight:600}
+.n.leaf rect{stroke:var(--line)}
+.n.sel rect{stroke:var(--ink);stroke-width:2.5}
+.n.hit rect{fill:var(--warn-bg);stroke:var(--warn);stroke-width:2}
+.n.hid rect{fill:var(--surface2);stroke-dasharray:4 3;stroke:var(--tc)}
+.n.hid text{fill:var(--muted);letter-spacing:2px}
+.n.ok rect{fill:var(--good-bg);stroke:var(--good)}
+.n.no rect{fill:var(--bad-bg);stroke:var(--bad)}
+.n:focus-visible{outline:none}
+.n:focus-visible rect{stroke:var(--accent);stroke-width:3}
+.badge{font:600 11px var(--mono);fill:var(--muted)}
+.n.d1 .badge{fill:var(--on-th)}
+.lk{fill:none;stroke:var(--tc);stroke-width:1.5;opacity:.65}
+.panel{width:320px;flex:none;border-left:1px solid var(--line);background:var(--surface);padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.panel h3{font-size:1.3rem}
+.crumb{font:500 .72rem var(--mono);color:var(--muted)}
+.panel .tiplist{margin:0;padding-left:18px;font-size:.92rem;color:var(--muted)}
+
+/* Guide */
+.guide{display:grid;grid-template-columns:230px minmax(0,1fr);height:100%}
+.side{border-right:1px solid var(--line);overflow-y:auto;padding:14px 10px;background:var(--surface)}
+.side button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 8px;border-radius:var(--r);align-items:baseline}
+.side button:hover{background:var(--surface2)}
+.side button[aria-current="true"]{background:var(--surface2);font-weight:700}
+.side .mono{color:var(--tc);font-weight:600}
+.side .done::after{content:"✓";margin-left:auto;color:var(--good)}
+.gmain{overflow-y:auto;min-width:0}
+.gwrap{max-width:780px;margin:0 auto;padding-block:28px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+.wk{color:var(--tc);font:600 .8rem var(--mono)}
+.gwrap h1{font-size:2.1rem;margin-top:4px}
+.idea{font:500 1.15rem/1.5 var(--body);margin:0;border-top:3px solid var(--tc);padding-top:12px}
+.sec h2{font-size:1.4rem;margin-bottom:8px}
+.sec p{margin:0 0 10px}
+.sec ul,.sec ol{margin:0 0 10px;padding-left:22px}
+.sec li{margin-bottom:3px}
+.sec{display:flow-root}
+ol.cols{columns:2;column-gap:28px}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table.t{border-collapse:collapse;width:100%;font-size:.93rem}
+.t th{text-align:left;font:600 .78rem var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);border-bottom:2px solid var(--line);padding:6px 10px 6px 0;vertical-align:bottom}
+.t td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;vertical-align:top}
+.t.num td:not(:first-child){font-variant-numeric:tabular-nums}
+.box{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:12px 14px;min-width:0}
+.box h4{font-size:1.02rem;margin-bottom:6px}
+.box p:last-child,.box ol:last-child,.box ul:last-child{margin-bottom:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.three,.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.memo{background:var(--surface2);padding:8px 12px;border-radius:var(--r)}
+.warn{background:var(--warn-bg);color:var(--warn);padding:8px 12px;border-radius:var(--r)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin-bottom:12px}
+.flow>div{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:6px 10px;display:flex;flex-direction:column;font-size:.92rem;min-width:0}
+.flow span{font-size:.8rem;color:var(--muted)}
+.flow .hl{border-color:var(--accent);border-width:2px}
+.flow .to{border:0;background:none;padding:0 2px;justify-content:center;color:var(--muted)}
+.tl{display:flex;flex-direction:column;gap:0;margin-bottom:12px;border-left:2px solid var(--line);margin-left:6px}
+.tl div{padding:4px 0 8px 14px;position:relative}
+.tl div::before{content:"";position:absolute;left:-6px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--tc,var(--accent))}
+.tl b{font-family:var(--mono);margin-right:10px}
+.cloze .sec b{background:var(--ink);color:transparent;border-radius:2px;cursor:pointer;user-select:none}
+.cloze .sec b *{color:transparent}
+.cloze .sec b.rev{background:var(--warn-bg);color:var(--ink)}
+.cloze .sec b.rev *{color:var(--ink)}
+.trap{border-left:3px solid var(--warn);padding-left:12px}
+.trap h2{font-size:1.2rem;color:var(--warn);margin-bottom:6px}
+.trap ul{margin:0;padding-left:18px}
+
+/* Widgets */
+.widget{border:1px solid var(--accent);border-radius:var(--r);background:var(--surface);padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.widget h4{font-size:1.05rem}
+.widget label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--muted)}
+.widget input[type=range]{width:100%;accent-color:var(--accent)}
+.result{font-weight:600}
+.bar-track{position:relative;height:30px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.bar-fill{position:absolute;inset:0 auto 0 0;background:var(--accent)}
+.bar-mark{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.bar-labels{position:relative;height:18px;font:500 .72rem var(--mono);color:var(--muted)}
+.bar-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.scorebar{height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--accent)}
+.pathlist{font:500 .78rem var(--mono);color:var(--muted)}
+.res-green{color:var(--good)}.res-amber{color:var(--warn)}.res-red{color:var(--bad)}
+
+/* Flashcards */
+.fc-stage{display:flex;flex-direction:column;gap:14px;max-width:640px;width:100%;margin:0 auto}
+.fc{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:260px;padding:22px;display:flex;flex-direction:column;gap:12px;cursor:pointer;width:100%;text-align:left}
+.fc .q{font:600 1.35rem/1.3 var(--display)}
+.fc .a{font-size:1.1rem;border-top:1px solid var(--line);padding-top:12px}
+.fc .hint{margin-top:auto;color:var(--muted);font-size:.85rem}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat div{display:flex;flex-direction:column}
+.stat b{font:700 1.5rem var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:var(--muted)}
+
+/* Test */
+.q-card{display:flex;flex-direction:column;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.stem{font:600 1.25rem/1.35 var(--display)}
+.opt{display:flex;gap:10px;text-align:left;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:10px 12px}
+.opt:hover{border-color:var(--accent)}
+.opt .k{font:600 .85rem var(--mono);color:var(--muted);flex:none;width:18px}
+.opt.pick{border-color:var(--accent);border-width:2px}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.why{background:var(--surface2);padding:10px 12px;border-radius:var(--r)}
+.qnav{display:flex;flex-wrap:wrap;gap:4px}
+.qnav button{width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:4px;font:600 .8rem var(--mono)}
+.qnav button.ans{background:var(--surface2)}
+.qnav button.cur{border-color:var(--accent);border-width:2px}
+.qnav button.flag{border-color:var(--warn);border-width:2px}
+.qnav button.right{background:var(--good-bg)}
+.qnav button.wrong{background:var(--bad-bg)}
+.timer{font:600 1.1rem var(--mono);font-variant-numeric:tabular-nums}
+.bigscore{font:700 3rem var(--display)}
+
+/* Drills */
+.pills{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.pills button{white-space:nowrap}
+.orderbox{display:flex;flex-direction:column;gap:6px;min-height:44px;border:1px dashed var(--line);border-radius:var(--r);padding:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:7px 10px;text-align:left;width:100%}
+.chip:hover{border-color:var(--accent)}
+.chip.right{background:var(--good-bg);border-color:var(--good)}
+.chip.wrong{background:var(--bad-bg);border-color:var(--bad)}
+.chip.off{opacity:.45;cursor:default}
+.chip.sel{border-color:var(--accent);border-width:2px}
+.match{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px}
+.match>div{display:flex;flex-direction:column;gap:6px}
+.found{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border-radius:4px;padding:3px 8px;background:var(--good-bg);color:var(--good);font-weight:600;font-size:.9rem}
+.tag.miss{background:var(--bad-bg);color:var(--bad)}
+.tag.blank{background:var(--surface2);color:var(--muted);font-family:var(--mono)}
+
+/* Sheet */
+.cover{cursor:pointer}
+.covered .cover{background:var(--surface2);color:transparent;border-radius:2px;user-select:none}
+.covered .cover.rev{background:none;color:inherit}
+.flag{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 14px;padding-block:9px;border-bottom:1px solid var(--line)}
+.flag .mono{color:var(--warn);font-weight:600}
+.flag p{margin:0}
+.flag .fix{color:var(--muted);font-size:.93rem}
+.thread{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 14px;padding-block:9px;border-bottom:1px solid var(--line)}
+.wchip{border:1px solid var(--tc);color:var(--tc);background:none;border-radius:3px;font:600 .72rem var(--mono);padding:1px 6px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.prow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding-block:7px;border-bottom:1px solid var(--line)}
+.prow .mono{color:var(--tc);font-weight:700}
+.prow .sub{font-size:.8rem;color:var(--muted);grid-column:2/4}
+
+@media (max-width:900px){
+.panel{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:42%;border-left:0;border-top:1px solid var(--line);padding:12px 16px}
+.panel.empty{display:none}
+.guide{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px}
+.side button{width:auto;white-space:nowrap}
+.side .lbl{display:none}
+.legend{display:none}
+}
+@media (max-width:620px){
+.brand span{display:none}
+.bar{gap:8px;flex-wrap:wrap}
+.tabs{order:3;flex-basis:100%}
+.two,.three,.tri{grid-template-columns:minmax(0,1fr)}
+ol.cols{columns:1}
+h1.page,.gwrap h1{font-size:1.65rem}
+.thread,.flag{grid-template-columns:minmax(0,1fr)}
+.tool .field{width:130px}
+.match{grid-template-columns:minmax(0,1fr) minmax(0,1fr);font-size:.9rem}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.opt,.chip{transition:border-color .12s,background .12s}}
+a.ref{color:var(--accent);font-family:var(--mono);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+a.ref:hover{text-decoration-thickness:2px}
+.row>a.ref{font-family:var(--body);font-size:.92rem}
+
+/* Study Atlas: supplemental solutions component, scoped to .sa-solution. */
+.sa-solution{--sa-ink:var(--text,var(--fg,#182721));--sa-border:var(--rule,var(--line,#a7bcb0));--sa-card:var(--surface,var(--paper,#f5f9f5));--sa-accent:#157047;--sa-hilight:#e35800;color:inherit;border:1px solid var(--sa-border);padding:clamp(.85rem,2vw,1.4rem);border-radius:1rem;line-height:1.58;overflow-wrap:anywhere}
+.sa-solution .sa-head,.sa-solution .sa-work,.sa-solution .sa-figure{min-width:0}
+.sa-solution .sa-title{margin:0;font-size:clamp(1.3rem,2.5vw,1.7rem);line-height:1.3}
+.sa-solution .sa-stem{margin:.55rem 0;white-space:pre-line}
+.sa-solution .sa-source{margin:.4rem 0 .65rem;font-size:.88em}
+.sa-solution .sa-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.75rem,2vw,1.35rem);align-items:start;margin-top:.75rem}
+.sa-solution .sa-layout-plain{grid-template-columns:minmax(0,1fr)}
+.sa-solution .sa-figure{margin:0;padding:.72rem;border:1px solid var(--sa-border);border-radius:.8rem;background:#f8faf8;color:#1d3025}
+.sa-solution .sa-figure-title{margin:0 0 .45rem;font-size:1rem}
+.sa-solution .sa-drawing{min-width:0;max-width:100%;overflow:auto}
+.sa-solution .sa-drawing>svg{display:block;width:100%;height:auto;max-width:100%;overflow:visible}
+.sa-solution .sa-caption{margin:.35rem 0 0;font-size:.88rem;line-height:1.45;color:#385144;white-space:pre-line}
+.sa-solution .sa-active-mark{filter:drop-shadow(0 0 1px var(--sa-hilight)) drop-shadow(1px 0 1px var(--sa-hilight))}
+.sa-solution .sa-pulse-mark{animation:sa-mark-pulse .7s ease-out 1}
+@keyframes sa-mark-pulse{0%,100%{opacity:1}35%{opacity:.67}65%{opacity:1}}
+.sa-solution.sa-reduced-motion .sa-pulse-mark{animation:none}
+@media (prefers-reduced-motion:reduce){.sa-solution .sa-pulse-mark{animation:none}}
+.sa-solution .sa-work{border-inline-start:1px solid var(--sa-border);padding-inline-start:clamp(.75rem,2vw,1.3rem)}
+.sa-solution .sa-status{margin:0 0 .25rem;font-size:.86em}
+.sa-solution .sa-step-title{margin:0 0 .55rem;font-size:1.17rem}
+.sa-solution .sa-prompt{font-weight:650;margin:0 0 .5rem}
+.sa-solution .sa-choices{border:0;padding:0;margin:0;min-width:0;display:grid;gap:.45rem}
+.sa-solution .sa-choice{margin:0;border:1px solid var(--sa-border);border-radius:.55rem;padding:.45rem .65rem;display:flex;gap:.65rem;align-items:center;cursor:pointer;min-height:2.65rem;line-height:1.4}
+.sa-solution .sa-choice:has(input:checked){border-color:currentColor;outline:1px solid currentColor}
+.sa-solution :is(.sa-button,.sa-choice input,.sa-number,.sa-outline summary):focus-visible{outline:3px solid #b67300;outline-offset:3px}
+.sa-solution .sa-number-label{display:flex;align-items:center;gap:.5rem}
+.sa-solution .sa-number{font:inherit;color:inherit;background:transparent;min-width:0;width:min(16ch,72%);border:1px solid var(--sa-border);border-radius:.45rem;padding:.4rem .55rem}
+.sa-solution .sa-unit{font-weight:650}
+.sa-solution .sa-button{font:inherit;font-size:.92rem;font-weight:650;color:inherit;background:transparent;border:1px solid var(--sa-border);border-radius:.5rem;padding:.4rem .68rem;min-height:2.55rem;cursor:pointer}
+.sa-solution .sa-button:disabled{opacity:.5;cursor:default}
+.sa-solution .sa-check{background:var(--sa-accent);border-color:var(--sa-accent);color:white}
+.sa-solution .sa-motion{font-size:.84rem}
+.sa-solution .sa-plot-actions,.sa-solution .sa-nav{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:.6rem}
+.sa-solution .sa-nav{justify-content:space-between}
+.sa-solution .sa-step-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sa-solution .sa-explanation{min-width:0;overflow:auto;overflow-wrap:anywhere;border-inline-start:.2rem solid #51a273;padding:.35rem .58rem;margin:.5rem 0;line-height:1.6}
+.sa-solution .sa-explanation :is(p,ul,ol){margin:.2rem 0 .55rem}
+.sa-solution .sa-explanation table{border-collapse:collapse;max-width:100%}
+.sa-solution .sa-explanation :is(td,th){border:1px solid var(--sa-border);padding:.35rem .5rem}
+.sa-solution .sa-feedback{margin:.38rem 0}
+.sa-solution .sa-feedback:empty{margin:0}
+.sa-solution .sa-good{font-weight:700;border-inline-start:.2rem solid #51a273;padding-inline-start:.55rem}
+.sa-solution .sa-wrong{font-weight:650;border-inline-start:.2rem solid #e35800;padding-inline-start:.55rem}
+.sa-solution .sa-foot{margin-top:.9rem;border-top:1px solid var(--sa-border);padding-top:.7rem;display:grid;gap:.5rem;justify-items:start}
+.sa-solution .sa-outline{width:100%;min-width:0}
+.sa-solution .sa-outline-label{cursor:pointer;font-weight:650;font-size:.94rem;padding:.4rem .1rem}
+.sa-solution .sa-all-steps{padding-inline-start:1.65rem}
+.sa-solution .sa-all-steps li{margin:.55rem 0}
+.sa-solution .sa-summary{font-weight:600}
+.sa-solution [hidden]{display:none!important}
+
+.sa-pickers{display:grid;grid-template-columns:minmax(180px,.8fr) minmax(260px,1.35fr);gap:12px;align-items:start}
+.sa-pickers label{display:grid;gap:6px;min-width:0;font-weight:650}
+.sa-pickers select{width:100%;max-width:100%;min-width:0}
+.sa-invite{margin:4px 0 12px}
+.sa-quiz-link{margin-inline-start:8px;margin-top:6px}
+.why p{margin:6px 0}
+.source-scope{border-inline-start:4px solid var(--accent);padding:10px 12px;background:var(--panel);border-radius:6px}
+@media(max-width:620px){.sa-pickers{grid-template-columns:minmax(0,1fr);gap:8px}.sa-quiz-link{margin-inline-start:0}}
+
+.sa-solution .sa-figure-jump{display:none}
+@media(max-width:620px){
+ .sa-solution .sa-figure-jump{display:inline-flex;align-items:center;margin-block:5px}
+ .sa-solution :is(.sa-figure,.sa-step-title){scroll-margin-top:12px}
+ .sa-solution .sa-step-count{white-space:normal;font-size:.88rem}
+}
+
+.sa-pickhint{font-size:.9rem;color:var(--muted);margin:0}
+.sa-formula-reference{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);font-size:1.04rem;overflow:auto}
+.sa-drawing .sa-pickable{cursor:pointer;touch-action:manipulation}
+.sa-drawing .sa-pickable:hover rect,.sa-drawing .sa-pickable:focus-visible rect{stroke:#065b82!important;stroke-width:3!important}
+.sa-drawing .sa-picked-mark rect{stroke:#873906!important;stroke-width:4!important;fill:#ffe2a2!important}
+.sa-drawing .sa-pickable:focus-visible{outline:none}
+
+/* Phone enhancements for the native Study Atlas views.
+   Keep the upstream tablet and desktop layouts unchanged. */
+@media (max-width:620px){
+  .bar{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;
+    gap:4px 8px;padding-block:4px 6px;
+    padding-inline:max(8px,env(safe-area-inset-left,0px)) max(8px,env(safe-area-inset-right,0px))
+  }
+  .brand{grid-column:1;grid-row:1;min-width:0}
+  .brand b{max-width:100%;font-size:1.04rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar>.iconbtn{grid-column:2;grid-row:1;min-height:40px}
+  .tabs{
+    grid-column:1/-1;grid-row:2;display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:2px 3px;overflow:visible
+  }
+  .tabs button{
+    padding:2px 3px;min-height:40px;white-space:normal;
+    text-wrap:balance;font-size:.84rem;line-height:1.15
+  }
+  .tabs button:focus-visible{outline-offset:-2px}
+  .view,.gmain,.panel{overscroll-behavior-y:contain}
+  .wrap,.gwrap{gap:15px;padding-block-start:16px;padding-block-end:max(24px,env(safe-area-inset-bottom,0px));min-width:0}
+  .guide>.side{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;
+    padding:4px 8px;overflow:visible
+  }
+  .guide>.side button{
+    position:relative;min-width:0;width:100%;min-height:40px;padding:3px 2px;
+    align-items:center;justify-content:center;gap:1px;text-align:center
+  }
+  .guide>.side button[aria-current="true"]{box-shadow:inset 0 -2px 0 var(--accent)}
+  .guide>.side button:focus-visible{outline-offset:-2px}
+  .guide>.side .done::after{margin-left:1px;font-size:.72rem}
+  /* Keep full chapter names available to screen readers despite compact numbered chips. */
+  .guide>.side .lbl{
+    display:block;position:absolute;width:1px;height:1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap
+  }
+  .gwrap .sec,.sec :is(p,li),.box,.why,.q-card,.stem,.opt>span:last-child,
+  .sa-solution,.sa-solution :is(p,li){min-width:0;overflow-wrap:anywhere}
+  .box,.widget,.q-card,.sa-solution{max-width:100%}
+  .wgrid{grid-template-columns:minmax(0,1fr)}
+  .pills{flex-wrap:wrap;overflow:visible}
+  .btn,.field,.chip,.tool .btn,.tool .field,.qnav button,
+  .sa-solution :is(button,select,input:not([type="checkbox"])),
+  .sa-solution summary{min-height:40px}
+  .qnav button{min-width:40px}
+  input:not([type="checkbox"]),select,textarea{font-size:16px}
+  .tool .field{width:min(36vw,145px)}
+  .tool{top:6px;left:6px;right:6px;gap:4px}
+  .tool .btn,.tool .field{padding-inline:6px}
+  .panel{max-height:47%;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+  .scroll,.sa-table-scroll,.sec .table-wrap{max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+  .sec table:not(.scroll table):not(.sa-table-scroll table):not(.table-wrap table){
+    display:block;max-width:100%;overflow:auto;overscroll-behavior-inline:contain
+  }
+  .sec :is(img,svg),.sa-solution :is(img,svg){
+    display:block;max-width:100%;height:auto
+  }
+  .sec figure,.sa-solution figure{margin-inline:0;min-width:0;max-width:100%}
+  .sa-solution{width:100%;padding:10px}
+  .sa-solution .sa-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sa-solution .sa-work{border-inline-start:0;padding-inline-start:0}
+  .sa-solution .sa-figure{padding:6px}
+  .sa-solution .sa-drawing{overscroll-behavior-inline:contain}
+  .sa-solution .sa-nav{gap:5px}
+  .sa-solution .sa-nav button{padding-inline:8px}
+  .sa-solution .sa-outline summary{align-content:center}
+  .sa-solution math[display="block"],.sec math[display="block"]{max-width:100%;overflow:auto}
+  .sa-solution button,.sa-solution a{touch-action:manipulation}
+}
+/* Reduced motion remains respected if a lesson authors its own CSS transitions. */
+@media (max-width:620px) and (prefers-reduced-motion:reduce){
+  .sa-solution *, .sa-solution *::before,.sa-solution *::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important
+  }
+}
+</style><script id="doc-meta" type="application/json">{"title": "钢结构设计原理期末图解 · Study Atlas", "course": "steel-structure", "chapter": "ch02-exam-review", "tags": ["期末复习", "图解大题", "查表", "轴心受力", "压弯构件", "组合梁"], "prerequisites": [], "related": ["steel-structure/fillet-weld-calculation"], "source": "赵根田、赵东拂《钢结构设计原理》第 1 版，七章及附录；资料采用自编与教学重绘，不是设计规范或本校原卷。", "review": {"status": "unreviewed"}, "created": "2026-12-14"}</script>
+
+<style>
+html body:has(> #knowora-reader-nav){flex-wrap:nowrap;min-width:0}
+html body > #knowora-reader-nav{flex:0 0 auto;margin-block-end:0;max-width:none;border-radius:0}
+html body > #knowora-reader-details{display:none}
+html body:has(> #knowora-reader-nav) > main{max-width:none}
+</style>
+<!-- Study Atlas upstream license:
+MIT License
+
+Copyright (c) 2026 Lucy Linh Phan
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</head><body>
+<header class="bar"><div class="brand"><b>钢结构 · 期末图解</b><span>全 7 章 · 23 道图解</span></div><nav class="tabs" role="tablist" aria-label="学习栏目"></nav><button class="iconbtn" id="theme" aria-label="切换深浅外观">主题</button></header>
+<main><section class="view" id="v-map" hidden></section><section class="view" id="v-guide" hidden></section><section class="view" id="v-cards" hidden></section><section class="view" id="v-test" hidden></section><section class="view" id="v-sol" hidden></section><section class="view" id="v-drills" hidden></section><section class="view" id="v-sheet" hidden></section><section class="view" id="v-progress" hidden></section></main>
+<script>const COURSE={"meta": {"code": "钢结构", "title": "钢结构设计原理 · 期末图解", "appTitle": "钢结构设计原理期末图解 · Study Atlas", "brand": "钢结构 · 期末图解", "badge": "全 7 章 · 23 道图解", "unitName": "Chapter", "lang": "zh-CN", "mode": "materials", "storageKey": "study-atlas-steel-full-v1", "scope": "按赵根田、赵东拂教材第 1 版整理。图解按题注明教材重绘或教学自编；表值仅供本课练习。", "exam": {"count": 24, "minutes": 40, "desc": "七章至少各抽 1 题，余下随机。24 题 / 40 分钟，自编训练，不是本校原卷。"}}, "sources": {"1": "../../../site/assets/steel-study-atlas/sources/01.html", "2": "../../../site/assets/steel-study-atlas/sources/02.html", "3": "../../../site/assets/steel-study-atlas/sources/03.html", "4": "../../../site/assets/steel-study-atlas/sources/04.html", "5": "../../../site/assets/steel-study-atlas/sources/05.html", "6": "../../../site/assets/steel-study-atlas/sources/06.html", "7": "../../../site/assets/steel-study-atlas/sources/07.html"}, "themes": {"t1": ["绪论与钢材", "第 1–2 章"], "t2": ["连接设计", "第 3 章"], "t3": ["轴心受力", "第 4 章"], "t4": ["梁与压弯", "第 5–6 章"], "t5": ["组合梁", "第 7 章"]}, "pairs": [["轴拉净截面", "孔排面积要扣孔"], ["双剪螺栓", "同一螺杆有两个剪面"], ["有效焊喉", "角焊缝最短承力厚度"], ["受弯刚度", "常以 EI 表达"], ["压杆稳定系数", "与方向、截面类别和查表参数有关"], ["栓钉", "限制界面滑移"], ["使用状态", "关注变形、振动或功能"]], "seq": [{"t": "轴拉拼接板净截面", "w": 4, "i": ["画每排孔的切面", "沿传力路径找该截面实际轴力", "按牌号和厚度查抗拉强度列", "换单位计算应力并逐排比较"]}, {"t": "实腹轴压构件整体稳定", "w": 4, "i": ["分别画两方向侧向约束", "分别算有效长度和回转半径", "按截面类别与表头查各向系数", "用各向系数求抗力并取控制项"]}, {"t": "组合梁阶段分析", "w": 7, "i": ["判断是否有临时支撑、混凝土是否硬化", "以钢梁或题定施工体系计算施工荷载", "确定使用阶段的组合条件和截面", "按题判断各阶段荷载效应和界面剪力"]}], "confuse": [["焊脚 vs 焊喉", "有效焊喉不是图上垂直或水平的焊脚。"], ["螺杆直径 vs 孔径", "螺杆剪切按相应杆截面；板件净面积按孔径。"], ["长细比 λ vs 稳定系数 φ", "先算比值，再按分类和表头查 φ。"], ["型钢表 I vs W", "I 常用于刚度和剪应力计算；W 直接用于弹性边缘弯曲应力。"], ["标准强度 vs 设计值", "设计值取所用教材或题设的强度表，不是只读牌号。"]], "threads": [{"t": "同一个‘不够’需要不同的处理", "w": [1, 3, 4, 5, 6], "d": "先找破坏模式：断了、滑了、失稳还是挠得太多。"}, {"t": "支撑改变了哪个方向？", "w": [4, 5, 6, 7], "d": "可能改变弱向计算长度、受压翼缘无侧撑长度、压弯面外约束或组合梁施工体系。"}], "trees": [{"t": "拿到题目，先选第一条计算路线", "w": 4, "intro": "先识别题干里最突出的一项，实际题可能需要多项同时检查。", "start": "N", "nodes": {"N": ["轴力", "有明显轴力、近似无弯矩？", "T", "B"], "T": ["受拉", "是纯轴拉？", "NET", "COL"], "B": ["弯矩", "同时有较明显轴力和弯矩？", "COMB", "BEAM"]}, "ends": {"NET": ["轴拉先验净截面", "good", "找孔排、截面实际轴力和材料表抗拉值。"], "COL": ["轴压先分两个方向", "good", "算长细比后按类别查两向稳定系数。"], "COMB": ["拉弯或压弯", "good", "截面叠加，压弯附加面内、面外稳定。"], "BEAM": ["受弯构件", "good", "沿 M、V、挠度和稳定逐项选公式。"]}}], "flags": [{"w": "C4 p3", "s": "教材附表 4-1 需注意紧邻的数值走势。", "f": "只使用图解明确标出的局部表格；做正式作业时遇到可疑数字回看原印，不默改、不混用版本。"}], "graphicDrills": [{"id": "roof-path", "title": "屋盖传力：力从哪儿到哪儿？", "ref": "C1 p1", "stem": "教学例：屋面把 24 kN 传给一根简支次梁，作用点在跨中，两端分别支承在不同主梁上。沿图追荷载，求一端所受竖向力。", "figure": {"title": "屋盖传力：力从哪儿到哪儿？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"roof\"><rect x=\"110\" y=\"17\" width=\"140\" height=\"55\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180.0\" y=\"40\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">屋面<\/text><text x=\"180.0\" y=\"60\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">合力 24 kN<\/text><\/g><g data-mark=\"joist\"><line x1=\"180\" y1=\"72\" x2=\"180\" y2=\"99\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"180,99 175.2,90.2 184.8,90.2\" fill=\"#13597c\"/><rect x=\"54\" y=\"103\" width=\"252\" height=\"17\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180\" y=\"147\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">次梁：跨中受荷<\/text><\/g><g data-mark=\"left\"><line x1=\"68\" y1=\"121\" x2=\"68\" y2=\"170\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"68,170 63.2,161.2 72.8,161.2\" fill=\"#13597c\"/><rect x=\"25\" y=\"171\" width=\"90\" height=\"31\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"70\" y=\"191\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">左主梁<\/text><\/g><g data-mark=\"right\"><line x1=\"292\" y1=\"121\" x2=\"292\" y2=\"170\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"292,170 287.2,161.2 296.8,161.2\" fill=\"#13597c\"/><rect x=\"245\" y=\"171\" width=\"90\" height=\"31\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"290\" y=\"191\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">右主梁<\/text><\/g><g data-mark=\"ground\"><line x1=\"69\" y1=\"205\" x2=\"69\" y2=\"224\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"69,224 64.2,215.2 73.8,215.2\" fill=\"#13597c\"/><line x1=\"291\" y1=\"205\" x2=\"291\" y2=\"224\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"291,224 286.2,215.2 295.8,215.2\" fill=\"#13597c\"/><text x=\"180\" y=\"239\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">再由主梁经柱传至基础<\/text><\/g><\/svg>", "caption": "箭头向下表示荷载传给下一构件；分析次梁自身时，主梁给它的反力向上。"}, "steps": [{"label": "先找下一站", "focus": ["roof", "joist"], "ask": {"type": "choice", "prompt": "次梁两端的竖向力先传给谁？", "choices": ["柱脚", "主梁", "基础", "屋面"], "answer": 1, "hint": "找图中实际托住次梁的构件。"}, "text": "<p>节点不是荷载终点。主梁给次梁向上反力，次梁对主梁施加等值反向的力。<\/p>", "revealFocus": ["left", "right"]}, {"label": "再用对称和平衡", "focus": ["joist", "left", "right"], "ask": {"type": "number", "prompt": "左主梁接到多少竖向力？", "answer": 12, "unit": "kN", "tolerance": 0.05, "hint": "跨中荷载、两端简支，反力相等，合计 24 kN。"}, "text": "<p>两端由对称得相等，整体竖向平衡各为 <math><mrow><mfrac><mrow><mn>24<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝12 kN。斜跨、偏载或不对称约束不能直接平分。<\/p>", "revealFocus": ["ground"]}], "summary": "先沿物理支承追力，再用平衡分配，别把梁载直接算到柱脚。", "chapter": 1}, {"id": "two-limit", "title": "双限状态：梁没坏，为什么仍不能用？", "ref": "C1 p1", "stem": "教学例：一根梁设计弯矩 90 kN·m、抗弯承载力 112 kN·m；使用组合下挠度 19 mm，题限 16 mm。", "figure": {"title": "双限状态：梁没坏，为什么仍不能用？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"capacity\"><rect x=\"25\" y=\"28\" width=\"310\" height=\"66\" rx=\"5\" fill=\"#d9edf4\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180.0\" y=\"51\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">承载：90 对 112 kN·m<\/text><text x=\"180.0\" y=\"71\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">能不能承受设计作用？<\/text><\/g><g data-mark=\"service\"><rect x=\"25\" y=\"114\" width=\"310\" height=\"66\" rx=\"5\" fill=\"#fae8c9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180.0\" y=\"137\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">使用：19 对 16 mm<\/text><text x=\"180.0\" y=\"157\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">能不能满足使用变形要求？<\/text><\/g><g data-mark=\"shape\"><polyline points=\"32,218 88,229 180,239 273,229 328,218\" fill=\"none\" stroke=\"#8a5c24\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"32\" y1=\"218\" x2=\"328\" y2=\"218\" stroke=\"#7895a0\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><\/g><\/svg>", "caption": "同一根梁，两组数的单位、组合和失效含义不同。曲线为变形示意，不按比例。"}, "steps": [{"label": "先配对", "focus": ["capacity"], "ask": {"type": "choice", "prompt": "90 kN·m 应该和哪项直接比较？", "choices": ["19 mm", "16 mm", "112 kN·m", "钢材强度 MPa"], "answer": 2, "hint": "要求比较量纲相同、物理意义相同。"}, "text": "<p>效应是设计弯矩，抗力也用弯矩。112 大于 90，这一项通过。<\/p>"}, {"label": "单独判断使用", "focus": ["service", "shape"], "ask": {"type": "choice", "prompt": "仅就题给两项，结论是什么？", "choices": ["两项均通过", "两项均不通过", "承载不通过、使用通过", "承载通过、使用不通过"], "answer": 3, "hint": "19 mm 和 16 mm 是这一项的两把尺。"}, "text": "<p>19＞16 mm，虽然承载满足，但正常使用不满足。更换方案要针对变形原因。<\/p>"}], "summary": "承载和使用是并列检查，不是从一个结论推出另一个。", "chapter": 1}, {"id": "design-units", "title": "效应与抗力：90 kN·m 不是 90 MPa", "ref": "C1 p1", "stem": "教学例：弹性弯曲模型，设计弯矩 90 kN·m，截面模量 450000 mm³，题设强度限值 205 MPa。问该弹性强度比较。", "figure": {"title": "效应与抗力：90 kN·m 不是 90 MPa", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"moment\"><rect x=\"15\" y=\"34\" width=\"157\" height=\"61\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"93.5\" y=\"57\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">M＝90 kN·m<\/text><text x=\"93.5\" y=\"77\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">题给弯矩效应<\/text><\/g><g data-mark=\"w\"><rect x=\"187\" y=\"34\" width=\"158\" height=\"61\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"266.0\" y=\"57\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">W＝450000 mm³<\/text><text x=\"266.0\" y=\"77\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">截面的几何量<\/text><\/g><g data-mark=\"stress\"><rect x=\"15\" y=\"117\" width=\"157\" height=\"61\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"93.5\" y=\"140\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">σ＝M 除以 W<\/text><text x=\"93.5\" y=\"160\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">先换成 N·mm<\/text><\/g><g data-mark=\"strength\"><rect x=\"187\" y=\"117\" width=\"158\" height=\"61\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"266.0\" y=\"140\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">限值 205 MPa<\/text><text x=\"266.0\" y=\"160\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">与同量纲应力比较<\/text><\/g><g data-mark=\"unit\"><text x=\"180\" y=\"225\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"600\" fill=\"#173446\">1 kN·m＝10⁶ N·mm<\/text><\/g><\/svg>", "caption": "只演示题给弹性应力比较，不是完整的钢梁设计。"}, "steps": [{"label": "先统一单位", "focus": ["moment", "unit"], "ask": {"type": "number", "prompt": "90 kN·m 等于多少万 N·mm？", "answer": 9000, "unit": "万 N·mm", "tolerance": 0.05, "hint": "1 kN·m＝10⁶ N·mm；万是 10⁴。"}, "text": "<p>90 kN·m＝90000000 N·mm。W 用 mm³，所以得到 N/mm²，也就是 MPa。<\/p>"}, {"label": "再比较应力", "focus": ["w", "stress", "strength"], "ask": {"type": "number", "prompt": "弹性边缘应力是多少？", "answer": 200, "unit": "MPa", "tolerance": 0.05, "hint": "把已换单位的弯矩除以截面模量。"}, "text": "<p>代入 <math><mrow><mfrac><mrow><mn>90000000<\/mn><\/mrow><mrow><mn>450000<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝200 MPa；小于 205 MPa，该项通过。截面失稳、剪切和变形仍未验。<\/p>"}], "summary": "工程题先让单位和对象对上，再看数值大小。", "chapter": 1}, {"id": "steel-tension-curve", "title": "看曲线找 E、屈服和峰值", "ref": "C2 p1", "stem": "教学理想化拉伸曲线。标记 A 在弹性段：应变 0.0008，应力 160 MPa；B 为屈服起点示意，C 为应力峰值。求弹性斜率并辨名称。", "figure": {"title": "看曲线找 E、屈服和峰值", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><line x1=\"38\" y1=\"212\" x2=\"340\" y2=\"212\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><line x1=\"38\" y1=\"212\" x2=\"38\" y2=\"24\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"38,24 42.8,32.8 33.2,32.8\" fill=\"#13597c\"/><text x=\"63\" y=\"28\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#173446\">σ / MPa<\/text><text x=\"310\" y=\"237\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">应变 ε<\/text><g data-mark=\"elastic\"><polyline points=\"38,212 105,138 143,92\" fill=\"none\" stroke=\"#256586\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"105\" cy=\"138\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><text x=\"114\" y=\"164\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">A<\/text><line x1=\"38\" y1=\"138\" x2=\"105\" y2=\"138\" stroke=\"#98adb8\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/><\/g><g data-mark=\"yield\"><polyline points=\"143,92 213,92\" fill=\"none\" stroke=\"#256586\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"143\" cy=\"92\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><text x=\"143\" y=\"72\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">B<\/text><\/g><g data-mark=\"ultimate\"><polyline points=\"213,92 275,57 304,65 330,98\" fill=\"none\" stroke=\"#256586\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"275\" cy=\"57\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><text x=\"275\" y=\"42\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">C<\/text><\/g><\/svg>", "caption": "不是按比例绘制的真实试验曲线，读题给数字而非图上距离。"}, "steps": [{"label": "抓弹性段的斜率", "focus": ["elastic"], "ask": {"type": "number", "prompt": "E 在 A 点求得多少 GPa？", "answer": 200, "unit": "GPa", "tolerance": 0.05, "hint": "160 MPa ÷ 0.0008 得到 MPa，再除以 1000。"}, "text": "<p>弹性段由 <math><mrow><mi>E<\/mi><mo>=<\/mo><mfrac><mrow><mi>σ<\/mi><\/mrow><mrow><mi>ε<\/mi><\/mrow><\/mfrac><\/mrow><\/math> 计算，160÷0.0008＝200000 MPa＝200 GPa。弹性模量不是峰值。<\/p>"}, {"label": "辨屈服与峰值", "focus": ["yield", "ultimate"], "ask": {"type": "choice", "prompt": "图中 C 表示什么？", "choices": ["弹性模量", "屈服开始", "抗拉强度对应峰值", "刚开始加载"], "answer": 2, "hint": "看纵轴应力的最高点，而不是第一个折点。"}, "text": "<p>C 是工程应力峰值；B 是屈服阶段开始的标志。两者不是同一量。<\/p>"}], "summary": "斜率、首个屈服标志、最高应力读在不同位置。", "chapter": 2}, {"id": "steel-f-table", "title": "附表 1-1：16 mm 正好在哪一档？", "ref": "C2 p2", "stem": "依教材附表 1-1 摘取 Q235 两档（不是标准全文）。现有两块板，厚 16 mm 与 18 mm。先查 16 mm 的抗拉设计值，再查 18 mm 的抗剪值。", "figure": {"title": "附表 1-1：16 mm 正好在哪一档？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><text x=\"180\" y=\"32\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"600\" fill=\"#173446\">Q235 · 附表 1-1 局部<\/text><rect x=\"12\" y=\"56\" width=\"96\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">板厚/mm<\/text><rect x=\"108\" y=\"56\" width=\"130\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"173.0\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">抗拉·压·弯<\/text><rect x=\"238\" y=\"56\" width=\"110\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"293.0\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">抗剪<\/text><g data-mark=\"row16\"><rect x=\"12\" y=\"90\" width=\"96\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">≤16<\/text><\/g><g data-mark=\"f16\"><rect x=\"108\" y=\"90\" width=\"130\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"173.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">215<\/text><\/g><g data-mark=\"v16\"><rect x=\"238\" y=\"90\" width=\"110\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"293.0\" y=\"112\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">125<\/text><\/g><g data-mark=\"row18\"><rect x=\"12\" y=\"124\" width=\"96\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"60.0\" y=\"146\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">&gt;16 至 40<\/text><\/g><g data-mark=\"f18\"><rect x=\"108\" y=\"124\" width=\"130\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"173.0\" y=\"146\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">205<\/text><\/g><g data-mark=\"v18\"><rect x=\"238\" y=\"124\" width=\"110\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"293.0\" y=\"146\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">120<\/text><\/g><g data-mark=\"boundary\"><line x1=\"42\" y1=\"192\" x2=\"315\" y2=\"192\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><circle cx=\"138\" cy=\"192\" r=\"6\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"234\" cy=\"192\" r=\"6\" fill=\"#285a70\" stroke=\"none\"/><text x=\"138\" y=\"219\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">16（含）<\/text><text x=\"234\" y=\"219\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">18<\/text><\/g><\/svg>", "caption": "设计值单位 N/mm²（MPa）。题目引用的是教材版本，不当作现行工程设计表。"}, "steps": [{"label": "按厚度读闭区间", "focus": ["boundary"], "ask": {"type": "choice", "prompt": "厚 16 mm 取哪行？", "choices": ["大于 16 至 40", "不超过 16"], "answer": 1, "hint": "看不等式的等号属于哪一行。", "marks": ["row18", "row16"]}, "text": "<p>16 落入 ≤16。等号边界不做插值。<\/p>", "revealFocus": ["row16"]}, {"label": "看抗拉列", "focus": ["row16"], "ask": {"type": "choice", "prompt": "厚 16 mm 的抗拉设计值？", "choices": ["215", "125", "205", "120"], "answer": 0, "hint": "抗拉、抗压、抗弯共用中间列；不要读剪切列。", "marks": ["f16", "v16", "f18", "v18"]}, "text": "<p>Q235、≤16 mm、抗拉/压/弯这一列为 215 MPa。<\/p>", "revealFocus": ["f16"]}, {"label": "换行又换列", "focus": ["row18"], "ask": {"type": "choice", "prompt": "厚 18 mm 的抗剪设计值？", "choices": ["215", "125", "205", "120"], "answer": 3, "hint": "照 18 mm 找第二行，再看抗剪列。", "marks": ["f16", "v16", "f18", "v18"]}, "text": "<p>18 mm 落在 >16 至 40 mm，取抗剪列 120 MPa；205 是同一行不同验算列。<\/p>", "revealFocus": ["v18"]}], "summary": "固定顺序：材料 → 厚度行 → 强度类型列 → 单位。", "chapter": 2}, {"id": "fatigue-range", "title": "疲劳：跨过零的应力范围怎样取？", "ref": "C2 p1", "stem": "教学例：同一名义应力循环，最大 +110 MPa，最小 −30 MPa，题给应力范围限值 125 MPa。仅作该循环简化比较。", "figure": {"title": "疲劳：跨过零的应力范围怎样取？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><line x1=\"34\" y1=\"158\" x2=\"332\" y2=\"158\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"332,158 323.2,162.8 323.2,153.2\" fill=\"#13597c\"/><line x1=\"34\" y1=\"207\" x2=\"34\" y2=\"32\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"34,32 38.8,40.8 29.2,40.8\" fill=\"#13597c\"/><text x=\"321\" y=\"181\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"600\" fill=\"#173446\">时间<\/text><text x=\"68\" y=\"38\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">应力 MPa<\/text><g data-mark=\"cycle\"><polyline points=\"36,156 72,123 106,65 136,116 171,197 198,145 233,65 266,116 303,197\" fill=\"none\" stroke=\"#2d778d\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><\/g><g data-mark=\"max\"><line x1=\"34\" y1=\"65\" x2=\"317\" y2=\"65\" stroke=\"#8d6260\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><text x=\"291\" y=\"55\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">+110<\/text><\/g><g data-mark=\"min\"><line x1=\"34\" y1=\"197\" x2=\"317\" y2=\"197\" stroke=\"#8064a1\" stroke-width=\"1\" stroke-dasharray=\"5 4\"/><text x=\"290\" y=\"219\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">−30<\/text><\/g><g data-mark=\"limit\"><text x=\"170\" y=\"242\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">题给应力范围限值 125 MPa<\/text><\/g><\/svg>", "caption": "横线是应力零点，示意不按纵向比例。"}, "steps": [{"label": "先带符号取范围", "focus": ["max", "min"], "ask": {"type": "number", "prompt": "应力范围是多少？", "answer": 140, "unit": "MPa", "tolerance": 0.05, "hint": "范围＝最大值减最小值，减的是负 30。"}, "text": "<p>Δσ＝110−(−30)＝140 MPa。70 MPa 是半幅，不是题给的应力范围。<\/p>"}, {"label": "再和同一口径的限值比", "focus": ["cycle", "limit"], "ask": {"type": "choice", "prompt": "仅按题给条件满足吗？", "choices": ["满足，因 110＜125", "不满足，因 140＞125", "满足，因半幅＜125", "无法先确定范围"], "answer": 1, "hint": "比较的是 140 MPa 的范围，不是某一端点。"}, "text": "<p>140＞125。实际疲劳还须识别构造细节、循环次数以及适用的规范口径。<\/p>"}], "summary": "遇到疲劳先圈“范围”及符号，再确认细节类别和次数。", "chapter": 2}, {"id": "fillet-throat", "title": "侧面角焊缝：有效焊喉和两条有效焊长", "ref": "C3 p1", "stem": "教学例：两条等长对称侧面角焊缝；焊脚 h_f＝8 mm，每条有效长 100 mm，轴向剪力 140 kN。题给焊缝抗力限值 160 MPa，只验简单侧焊应力。", "figure": {"title": "侧面角焊缝：有效焊喉和两条有效焊长", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"leg\"><polyline points=\"28,29 28,133 132,133\" fill=\"none\" stroke=\"#2a647f\" stroke-width=\"4\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"28,75 86,133 28,133 28,75\" fill=\"none\" stroke=\"#6b4d2e\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"64\" y=\"156\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">焊脚 8 mm<\/text><\/g><g data-mark=\"throat\"><line x1=\"28\" y1=\"133\" x2=\"57\" y2=\"104\" stroke=\"#b95729\" stroke-width=\"4\" stroke-dasharray=\"\"/><text x=\"100\" y=\"97\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">有效焊喉<\/text><\/g><g data-mark=\"length\"><rect x=\"151\" y=\"65\" width=\"166\" height=\"80\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><line x1=\"165\" y1=\"75\" x2=\"306\" y2=\"75\" stroke=\"#306987\" stroke-width=\"6\" stroke-dasharray=\"\"/><line x1=\"165\" y1=\"133\" x2=\"306\" y2=\"133\" stroke=\"#306987\" stroke-width=\"6\" stroke-dasharray=\"\"/><text x=\"233\" y=\"102\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">各有效长 100 mm<\/text><\/g><g data-mark=\"force\"><line x1=\"278\" y1=\"112\" x2=\"341\" y2=\"112\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"341,112 332.2,116.8 332.2,107.2\" fill=\"#13597c\"/><text x=\"272\" y=\"190\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">轴向 140 kN<\/text><\/g><\/svg>", "caption": "左边是横切到焊肉的三角形，右边是两条焊缝的俯视标注。"}, "steps": [{"label": "找真正的受力厚度", "focus": ["leg", "throat"], "ask": {"type": "number", "prompt": "按 0.7 倍焊脚，焊喉是多少？", "answer": 5.6, "unit": "mm", "tolerance": 0.05, "hint": "不要把焊脚 8 mm 当作喉部厚度。"}, "text": "<p>0.7×8＝5.6 mm。近似来源是直角等脚三角形到斜边的最短距离。<\/p>"}, {"label": "算两条的总有效面积", "focus": ["throat", "length"], "ask": {"type": "number", "prompt": "总有效面积？", "answer": 1120, "unit": "mm²", "tolerance": 0.05, "hint": "每条 5.6×100 mm²，对称两条相加。"}, "text": "<p>有效面积＝2×5.6×100＝1120 mm²。有效焊长已给，不再扣除。<\/p>"}, {"label": "算应力并作本项判断", "focus": ["force", "length"], "ask": {"type": "number", "prompt": "平均侧焊应力？", "answer": 125, "unit": "MPa", "tolerance": 0.05, "hint": "140 kN 换成 140000 N，再除以 1120 mm²。"}, "text": "<p>应力＝<math><mrow><mfrac><mrow><mn>140000<\/mn><\/mrow><mrow><mn>1120<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝125 MPa，小于题给的 160 MPa。偏心或正侧焊混合不能照搬这步。<\/p>", "formula": "<math><mrow><mi>τ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A有效<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}], "summary": "焊脚不是受力厚度，总长度也要先辨一条还是多条。", "chapter": 3}, {"id": "bolt-failure", "title": "普通螺栓：数剪切面，再找剪断或承压控制", "ref": "C3 p1", "stem": "教学简化：单个螺栓穿过中板和两片外夹板。每个剪面抗力 32 kN，孔壁承压控制值 52 kN，另有 3 枚同类螺栓，取 4 枚均分；只评这两项。", "figure": {"title": "普通螺栓：数剪切面，再找剪断或承压控制", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"outside\"><rect x=\"17\" y=\"48\" width=\"277\" height=\"41\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"17\" y=\"137\" width=\"277\" height=\"41\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"83\" y=\"73\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">上夹板<\/text><text x=\"83\" y=\"163\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">下夹板<\/text><\/g><g data-mark=\"inner\"><rect x=\"42\" y=\"91\" width=\"301\" height=\"44\" rx=\"5\" fill=\"#e5dfce\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"84\" y=\"119\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">中板<\/text><line x1=\"286\" y1=\"113\" x2=\"337\" y2=\"113\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"337,113 328.2,117.8 328.2,108.2\" fill=\"#13597c\"/><\/g><g data-mark=\"shank\"><rect x=\"183\" y=\"35\" width=\"20\" height=\"155\" rx=\"5\" fill=\"#90b0c1\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"174\" y=\"32\" width=\"38\" height=\"13\" rx=\"5\" fill=\"#90b0c1\" stroke=\"#507485\" stroke-width=\"1.5\"/><\/g><g data-mark=\"planes\"><line x1=\"156\" y1=\"90\" x2=\"233\" y2=\"90\" stroke=\"#b25a2a\" stroke-width=\"3\" stroke-dasharray=\"4 3\"/><line x1=\"156\" y1=\"136\" x2=\"233\" y2=\"136\" stroke=\"#b25a2a\" stroke-width=\"3\" stroke-dasharray=\"4 3\"/><\/g><g data-mark=\"bearing\"><line x1=\"241\" y1=\"112\" x2=\"208\" y2=\"112\" stroke=\"#9b542e\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"208,112 216.8,107.2 216.8,116.8\" fill=\"#9b542e\"/><text x=\"180\" y=\"229\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">每剪面 32 kN；承压 52 kN/栓<\/text><\/g><\/svg>", "caption": "两条橙线是夹板和中板发生相对位移的界面。"}, "steps": [{"label": "数剪面", "focus": ["inner", "outside", "shank"], "ask": {"type": "number", "prompt": "一枚螺栓有几个剪切面？", "answer": 2, "unit": "个", "tolerance": 0.05, "hint": "数板间相对滑动界面，不数钢板。"}, "text": "<p>中板与上夹板、中板与下夹板，共 2 面。<\/p>", "revealFocus": ["planes"]}, {"label": "比较单栓机制", "focus": ["planes", "bearing"], "ask": {"type": "number", "prompt": "单栓这两项中较小抗力是多少？", "answer": 52, "unit": "kN", "tolerance": 0.05, "hint": "剪切 2×32＝64 kN；别把剪切和承压相加。"}, "text": "<p>孔壁承压 52 小于螺杆双剪 64，因此承压控制。<\/p>"}, {"label": "组内按题设分配", "focus": ["bearing"], "ask": {"type": "number", "prompt": "4 枚合计控制能力？", "answer": 208, "unit": "kN", "tolerance": 0.05, "hint": "这道题已假定均分，相同螺栓的单栓最小值乘 4。"}, "text": "<p>4×52＝208 kN。若是偏心栓群或长连接，应按题给分布与折减，不能直接相乘。<\/p>"}], "summary": "剪面影响螺杆剪切抗力，不会把题给孔壁承压自动翻倍。", "chapter": 3}, {"id": "slip-bolt", "title": "高强螺栓摩擦型：少一个摩擦面会怎样？", "ref": "C3 p1", "stem": "教学例：已拧紧的双盖板摩擦型连接，题用单栓抗滑移 0.9×摩擦面数×摩擦系数×预拉力。μ＝0.40，预拉力 155 kN，两个摩擦面，单栓需求 96 kN。", "figure": {"title": "高强螺栓摩擦型：少一个摩擦面会怎样？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"plate\"><rect x=\"24\" y=\"53\" width=\"290\" height=\"39\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"40\" y=\"95\" width=\"292\" height=\"38\" rx=\"5\" fill=\"#f3e3c7\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"24\" y=\"135\" width=\"290\" height=\"38\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><\/g><g data-mark=\"preload\"><rect x=\"163\" y=\"40\" width=\"19\" height=\"147\" rx=\"5\" fill=\"#9bb8c6\" stroke=\"#507485\" stroke-width=\"1.5\"/><line x1=\"174\" y1=\"25\" x2=\"174\" y2=\"43\" stroke=\"#6d5692\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"174,43 169.2,34.2 178.8,34.2\" fill=\"#6d5692\"/><line x1=\"174\" y1=\"202\" x2=\"174\" y2=\"184\" stroke=\"#6d5692\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"174,184 178.8,192.8 169.2,192.8\" fill=\"#6d5692\"/><text x=\"264\" y=\"39\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">预拉力 155 kN<\/text><\/g><g data-mark=\"interfaces\"><line x1=\"123\" y1=\"92\" x2=\"92\" y2=\"92\" stroke=\"#98602c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"92,92 100.8,87.2 100.8,96.8\" fill=\"#98602c\"/><line x1=\"123\" y1=\"135\" x2=\"92\" y2=\"135\" stroke=\"#98602c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"92,135 100.8,130.2 100.8,139.8\" fill=\"#98602c\"/><text x=\"100\" y=\"201\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">2 个摩擦面<\/text><\/g><g data-mark=\"demand\"><line x1=\"270\" y1=\"114\" x2=\"344\" y2=\"114\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"344,114 335.2,118.8 335.2,109.2\" fill=\"#13597c\"/><text x=\"251\" y=\"229\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">每栓需求 96 kN<\/text><\/g><\/svg>", "caption": "箭头反映面间摩擦和夹紧；题给模型不等于所有高强螺栓均这样验算。"}, "steps": [{"label": "认出拧紧和传剪分工", "focus": ["preload", "interfaces"], "ask": {"type": "choice", "prompt": "达到滑移以前靠什么传剪？", "choices": ["界面摩擦", "螺杆先剪断", "孔壁先压坏", "螺母端面承压"], "answer": 0, "hint": "预紧把板压在一起，滑移前不要先算孔壁挤压。"}, "text": "<p>预拉力提供法向夹紧力，抗滑移是界面摩擦的结果。<\/p>"}, {"label": "按页面算双面", "focus": ["interfaces", "preload", "demand"], "ask": {"type": "number", "prompt": "双摩擦面单栓抗滑移值？", "answer": 111.6, "unit": "kN", "tolerance": 0.05, "hint": "0.9×2×0.40×155。"}, "text": "<p>111.6＞96 kN，题给双面方案通过。<\/p>"}, {"label": "做变式：只留一个面", "focus": ["interfaces", "demand"], "ask": {"type": "number", "prompt": "只留一面后单栓抗滑移值？", "answer": 55.8, "unit": "kN", "tolerance": 0.05, "hint": "其它量不变，摩擦面数从 2 改为 1。"}, "text": "<p>55.8＜96，变成不满足。传力机制没变，但有效界面数改变。<\/p>"}], "summary": "查钢材表之前先选连接机制：摩擦型和承压型不是一套模型。", "chapter": 3}, {"id": "splice-42", "title": "原题 4-2：螺栓排更多，为什么不一定更危险？", "ref": "C4 p2", "stem": "据教材习题 4-2／图 4-44 重绘。主板 Q235，400×20 mm；双盖板各 400×12 mm；孔径 22 mm；N＝1350 kN。每侧 13 栓均分。核主板两排及盖板（仅净截面强度）。", "figure": {"title": "原题 4-2：螺栓排更多，为什么不一定更危险？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 333\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"331\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"plate\"><rect x=\"16\" y=\"65\" width=\"328\" height=\"128\" rx=\"5\" fill=\"#e0edf2\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"160\" y=\"234\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">主板 400×20 mm；每块盖板 400×12 mm<\/text><\/g><g data-mark=\"force\"><line x1=\"76\" y1=\"129\" x2=\"23\" y2=\"129\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"23,129 31.8,124.2 31.8,133.8\" fill=\"#13597c\"/><line x1=\"289\" y1=\"129\" x2=\"336\" y2=\"129\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"336,129 327.2,133.8 327.2,124.2\" fill=\"#13597c\"/><text x=\"48\" y=\"108\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">1350<\/text><text x=\"314\" y=\"108\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">1350<\/text><\/g><g data-mark=\"transfer\"><line x1=\"181\" y1=\"69\" x2=\"181\" y2=\"189\" stroke=\"#4f6474\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><text x=\"180\" y=\"212\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">对接缝<\/text><\/g><g data-mark=\"one\"><line x1=\"99\" y1=\"50\" x2=\"99\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"99\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">1—1<\/text><circle cx=\"99\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"99\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"99\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"two\"><line x1=\"133\" y1=\"50\" x2=\"133\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"133\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">2—2<\/text><circle cx=\"133\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"three\"><line x1=\"160\" y1=\"50\" x2=\"160\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"160\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">3—3<\/text><circle cx=\"160\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"covers\"><rect x=\"16\" y=\"268\" width=\"151\" height=\"12\" rx=\"5\" fill=\"#b2d3e4\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"194\" y=\"268\" width=\"150\" height=\"12\" rx=\"5\" fill=\"#b2d3e4\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"78\" y=\"250\" width=\"207\" height=\"14\" rx=\"5\" fill=\"#e5d9bc\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"78\" y=\"284\" width=\"207\" height=\"14\" rx=\"5\" fill=\"#e5d9bc\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180\" y=\"320\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">侧视：两块盖板跨缝，主板在缝处断开<\/text><\/g><\/svg>", "caption": "受拉左半边从外侧至接缝为 3、5、5 孔。示意只画作答所需视图，孔径与长度不按比例；箭头数值单位 kN。"}, "steps": [{"label": "选本题验算位置", "focus": ["plate", "one", "two"], "ask": {"type": "choice", "prompt": "题目问主板两排抗拉，第一笔用哪种面积？", "choices": ["400×20 毛面积", "该排扣孔后的净面积", "所有 13 孔一齐扣", "两盖板面积代替主板"], "answer": 1, "hint": "只扣所切截面上被孔挖去的投影宽度。"}, "text": "<p>本题按同一直孔排截面校核。孔排 1–1 切 3 个孔，排 2–2 切 5 个孔。<\/p>"}, {"label": "先查主板抗拉设计值", "focus": ["plate"], "ask": {"type": "number", "prompt": "按本书附表 1-1，主板厚 20 mm 查得 f？", "answer": 205, "unit": "MPa", "tolerance": 0.05, "hint": "本题材料 Q235，厚 20>16；读抗拉、抗压、抗弯共用列。"}, "text": "<p><b>查表小抄：<\/b>Q235 抗拉列，≤16 mm 为 215 MPa；>16 至 40 mm 为 205 MPa。主板 20 mm 与盖板 12 mm 不同档。<\/p>"}, {"label": "算 1—1 的主板应力", "focus": ["one", "force"], "ask": {"type": "number", "prompt": "截面 1—1 的应力约多少？", "answer": 202.09580838323353, "unit": "MPa", "tolerance": 0.05, "hint": "通过第一排之前主板承受全部 N；净面积 (400−3×22)×20。"}, "text": "<p>净面积 6680 mm²；1350000÷6680≈202.10 MPa，小于 205 MPa。<\/p>", "formula": "<math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A净<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}, {"label": "截面 2—2 先扣已传走的力", "focus": ["one", "two"], "ask": {"type": "number", "prompt": "2—2 截面通过的主板轴力约多少？", "answer": 1038.4615384615386, "unit": "kN", "tolerance": 0.05, "hint": "第一排 3 个栓已各分走 1350÷13，主板余 10 份。"}, "text": "<p>第一排已传走 3 份，第二排截面取 <math><mrow><mfrac><mrow><mn>10<\/mn><\/mrow><mrow><mn>13<\/mn><\/mrow><\/mfrac><\/mrow><\/math>×1350≈1038.46 kN；净面积 (400−5×22)×20＝5800 mm²，因此应力≈179.05 MPa。<\/p>", "formula": "<math><mrow><msub><mi>N<\/mi><mn>2<\/mn><\/msub><mo>=<\/mo><mi>N<\/mi><mo>−<\/mo><msub><mi>N<\/mi><mi>已转移<\/mi><\/msub><\/mrow><\/math>"}, {"label": "两块盖板共同传过接缝", "focus": ["three", "transfer", "covers"], "ask": {"type": "number", "prompt": "3—3 处按两块盖板合计净截面，名义应力约多少？", "answer": 193.9655172413793, "unit": "MPa", "tolerance": 0.05, "hint": "盖板在接缝端传全力；每块按这一排 5 孔扣除。取两块截面的合计。"}, "text": "<p>总净面积 2×(400−5×22)×12＝6960 mm²；1350000÷6960≈193.97 MPa，小于该 12 mm 厚档的 215 MPa。<\/p>"}], "summary": "两排都验：洞越多面积越小，但内力也会沿传力路径减小。主板 1—1 控制，三项均满足。", "chapter": 4}, {"id": "splice-transfer", "title": "4-2 变式：主板减到 18 mm，先坏在哪？", "ref": "C4 p2", "stem": "教学变式：孔排、孔径 22 mm、宽 400 mm、N＝1350 kN 和双盖板均不变，只把主板 20 mm 改为 18 mm。仍按 13 栓均分。只验主板 1—1。", "figure": {"title": "4-2 变式：主板减到 18 mm，先坏在哪？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 333\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"331\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"plate\"><rect x=\"16\" y=\"65\" width=\"328\" height=\"128\" rx=\"5\" fill=\"#e0edf2\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"160\" y=\"234\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">主板 400×18 mm；每块盖板 400×12 mm<\/text><\/g><g data-mark=\"force\"><line x1=\"76\" y1=\"129\" x2=\"23\" y2=\"129\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"23,129 31.8,124.2 31.8,133.8\" fill=\"#13597c\"/><line x1=\"289\" y1=\"129\" x2=\"336\" y2=\"129\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"336,129 327.2,133.8 327.2,124.2\" fill=\"#13597c\"/><text x=\"48\" y=\"108\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">1350<\/text><text x=\"314\" y=\"108\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">1350<\/text><\/g><g data-mark=\"transfer\"><line x1=\"181\" y1=\"69\" x2=\"181\" y2=\"189\" stroke=\"#4f6474\" stroke-width=\"2\" stroke-dasharray=\"5 4\"/><text x=\"180\" y=\"212\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">对接缝<\/text><\/g><g data-mark=\"one\"><line x1=\"99\" y1=\"50\" x2=\"99\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"99\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">1—1<\/text><circle cx=\"99\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"99\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"99\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"two\"><line x1=\"133\" y1=\"50\" x2=\"133\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"133\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">2—2<\/text><circle cx=\"133\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"133\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"228\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"three\"><line x1=\"160\" y1=\"50\" x2=\"160\" y2=\"198\" stroke=\"#946438\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"160\" y=\"45\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">3—3<\/text><circle cx=\"160\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"160\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"82\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"105\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"129\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"153\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"201\" cy=\"176\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><g data-mark=\"covers\"><rect x=\"16\" y=\"268\" width=\"151\" height=\"12\" rx=\"5\" fill=\"#b2d3e4\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"194\" y=\"268\" width=\"150\" height=\"12\" rx=\"5\" fill=\"#b2d3e4\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"78\" y=\"250\" width=\"207\" height=\"14\" rx=\"5\" fill=\"#e5d9bc\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"78\" y=\"284\" width=\"207\" height=\"14\" rx=\"5\" fill=\"#e5d9bc\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180\" y=\"320\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">侧视：两块盖板跨缝，主板在缝处断开<\/text><\/g><\/svg>", "caption": "重走识别、查表、算净面积、判断的顺序。不要照搬原题的应力。"}, "steps": [{"label": "先确定查表档位", "focus": ["plate"], "ask": {"type": "choice", "prompt": "18 mm 与 20 mm 比，抗拉设计值是否变档？", "choices": ["改为 215 MPa", "仍取 205 MPa", "改为 235 MPa", "需要两档插值"], "answer": 1, "hint": "两种厚度都大于 16 mm，且未超过 40 mm。"}, "text": "<p>18 mm 落在同一厚度行，仍取 f＝205 MPa。这道变式改变了面积，不改变表值。<\/p>"}, {"label": "更新面积和应力", "focus": ["one", "force"], "ask": {"type": "number", "prompt": "新 1—1 应力是多少？", "answer": 224.55089820359282, "unit": "MPa", "tolerance": 0.05, "hint": "净面积 (400−3×22)×18＝6012 mm²。"}, "text": "<p>1350000÷6012≈224.55 MPa，大于 205 MPa。原题主板第一排能过，这次不过。<\/p>"}], "summary": "变式先分清什么改变，什么没变：同档强度，净面积更小。", "chapter": 4}, {"id": "column-table", "title": "双轴压杆：找长细比，再从稳定表选行列", "ref": "C4 p3", "stem": "教学例：两轴均按题设 a 类，Q235、板厚 14 mm。A＝4800 mm²，N＝900 kN；l₀ₓ＝3000 mm、iₓ＝60 mm；l₀ᵧ＝2100 mm、iᵧ＝30 mm。取附表4-1 的下列位置。", "figure": {"title": "双轴压杆：找长细比，再从稳定表选行列", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 305\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"303\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"x\"><rect x=\"15\" y=\"17\" width=\"157\" height=\"57\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"93.5\" y=\"40\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">x 轴<\/text><text x=\"93.5\" y=\"60\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">3000 mm / 60 mm<\/text><\/g><g data-mark=\"y\"><rect x=\"188\" y=\"17\" width=\"157\" height=\"57\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"266.5\" y=\"40\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">y 轴<\/text><text x=\"266.5\" y=\"60\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">2100 mm / 30 mm<\/text><\/g><text x=\"180\" y=\"104\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">附表 4-1 取值片段 · a 类；Q235<\/text><rect x=\"13\" y=\"119\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"68.5\" y=\"141\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">参数十位行<\/text><rect x=\"124\" y=\"119\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"179.5\" y=\"141\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">个位置 0<\/text><rect x=\"235\" y=\"119\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#cee3ef\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"290.5\" y=\"141\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">个位置 5<\/text><g data-mark=\"r30\"><rect x=\"13\" y=\"153\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"68.5\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">30<\/text><\/g><g data-mark=\"p30\"><rect x=\"124\" y=\"153\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"179.5\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.963<\/text><\/g><g data-mark=\"p35\"><rect x=\"235\" y=\"153\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"290.5\" y=\"175\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.952<\/text><\/g><g data-mark=\"r50\"><rect x=\"13\" y=\"187\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"68.5\" y=\"209\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">50<\/text><\/g><g data-mark=\"p50\"><rect x=\"124\" y=\"187\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"179.5\" y=\"209\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.916<\/text><\/g><g data-mark=\"p55\"><rect x=\"235\" y=\"187\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#edf4f6\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"290.5\" y=\"209\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.900<\/text><\/g><g data-mark=\"r70\"><rect x=\"13\" y=\"221\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"68.5\" y=\"243\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">70<\/text><\/g><g data-mark=\"p70\"><rect x=\"124\" y=\"221\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"179.5\" y=\"243\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.839<\/text><\/g><g data-mark=\"p75\"><rect x=\"235\" y=\"221\" width=\"111\" height=\"34\" rx=\"0\" fill=\"#ffffff\" stroke=\"#648596\" stroke-width=\"1.5\"/><text x=\"290.5\" y=\"243\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">0.813<\/text><\/g><g data-mark=\"tie\"><text x=\"180\" y=\"285\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">如果 y 向增设可靠中点侧撑，题设 y 向 l₀ 减半<\/text><\/g><\/svg>", "caption": "表头参数为 λ√(fᵧ /235)，本题 fᵧ＝235，恰等于 λ。两轴类别已在题设给定。"}, "steps": [{"label": "从两向尺寸取控制方向", "focus": ["x", "y"], "ask": {"type": "number", "prompt": "y 方向长细比？", "answer": 70, "unit": "", "tolerance": 0.05, "hint": "用该方向的计算长度除以回转半径。"}, "text": "<p>两方向计算值：x＝3000÷60＝50，y＝2100÷30＝70。按同类表应分别读两值。<\/p>", "formula": "<math><mrow><mi>λ<\/mi><mo>=<\/mo><mfrac><msub><mi>l<\/mi><mn>0<\/mn><\/msub><mi>i<\/mi><\/mfrac><\/mrow><\/math>"}, {"label": "按 70 找行和个位置列", "focus": ["r70"], "ask": {"type": "choice", "prompt": "y 轴稳定系数 φ？", "choices": ["0.916", "0.839", "0.813", "0.900"], "answer": 1, "hint": "选择行 70，再数个位 0。", "marks": ["p50", "p70", "p75", "p55"]}, "text": "<p>70 行、0 列为 0.839，50 行、0 列为 0.916；相同强度与面积下，较小 φ 控制。<\/p>", "revealFocus": ["p70", "p50"]}, {"label": "查材料强度，再算抗力", "focus": ["p70"], "ask": {"type": "number", "prompt": "现状的整体抗压能力，保留两位小数？", "answer": 865.848, "unit": "kN", "tolerance": 0.05, "hint": "厚 14 mm 含在≤16，取 f＝215 MPa；单位 N 除 1000。"}, "text": "<p>φAf＝0.839×4800×215＝865.848 kN，小于 900 kN。未验局部与其它构造。<\/p>", "formula": "<math><mrow><msub><mi>N<\/mi><mi>Rd<\/mi><\/msub><mo>=<\/mo><mi>φ<\/mi><mi>A<\/mi><mi>f<\/mi><\/mrow><\/math>"}, {"label": "变式：支撑增加后重找控制轴", "focus": ["tie", "p50"], "ask": {"type": "choice", "prompt": "在题设中新增可靠 y 向中点支撑后，哪一项成立？", "choices": ["y 仍以 λ＝70 控制", "y 改成 λ＝35，x 改成控制", "两轴回转半径减半", "y 改成 λ＝35，但 x 仍不能用"], "answer": 1, "hint": "只有 y 向计算长度改了；比对表中 35 和 50。"}, "text": "<p>y 新 λ＝35，表值 0.952；x 保持 0.916，因此 x 控制。抗力 945.312 kN，本项满足 900 kN。<\/p>", "revealFocus": ["p35", "p50"]}], "summary": "方向和截面类别先定，查的是表头参数，不是把所有 φ 取平均。", "chapter": 4}, {"id": "beam-mv", "title": "简支均布梁：同一根梁上，剪力和弯矩看不同位置", "ref": "C5 p1", "stem": "教学例：简支梁跨 6 m，满跨均布设计荷载 16 kN/m。已给受弯轴 W＝480000 mm³，按弹性边缘应力求值。", "figure": {"title": "简支均布梁：同一根梁上，剪力和弯矩看不同位置", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 302\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"300\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"uniform\"><line x1=\"45\" y1=\"43\" x2=\"315\" y2=\"43\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><line x1=\"48\" y1=\"43\" x2=\"48\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"48,75 43.2,66.2 52.8,66.2\" fill=\"#13597c\"/><line x1=\"81\" y1=\"43\" x2=\"81\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"81,75 76.2,66.2 85.8,66.2\" fill=\"#13597c\"/><line x1=\"114\" y1=\"43\" x2=\"114\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"114,75 109.2,66.2 118.8,66.2\" fill=\"#13597c\"/><line x1=\"147\" y1=\"43\" x2=\"147\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"147,75 142.2,66.2 151.8,66.2\" fill=\"#13597c\"/><line x1=\"180\" y1=\"43\" x2=\"180\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"180,75 175.2,66.2 184.8,66.2\" fill=\"#13597c\"/><line x1=\"213\" y1=\"43\" x2=\"213\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"213,75 208.2,66.2 217.8,66.2\" fill=\"#13597c\"/><line x1=\"246\" y1=\"43\" x2=\"246\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"246,75 241.2,66.2 250.8,66.2\" fill=\"#13597c\"/><line x1=\"279\" y1=\"43\" x2=\"279\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"279,75 274.2,66.2 283.8,66.2\" fill=\"#13597c\"/><line x1=\"312\" y1=\"43\" x2=\"312\" y2=\"75\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"312,75 307.2,66.2 316.8,66.2\" fill=\"#13597c\"/><text x=\"177\" y=\"26\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">设计均布 16 kN/m<\/text><\/g><g data-mark=\"span\"><line x1=\"40\" y1=\"79\" x2=\"320\" y2=\"79\" stroke=\"#28465f\" stroke-width=\"5\" stroke-dasharray=\"\"/><polyline points=\"42,80 31,100 53,100 42,80\" fill=\"none\" stroke=\"#256586\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><polyline points=\"318,80 307,100 329,100 318,80\" fill=\"none\" stroke=\"#256586\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"180\" y=\"105\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">跨长 6 m<\/text><\/g><g data-mark=\"shear\"><line x1=\"41\" y1=\"153\" x2=\"320\" y2=\"153\" stroke=\"#89a3b3\" stroke-width=\"2\" stroke-dasharray=\"\"/><polyline points=\"45,122 317,181\" fill=\"none\" stroke=\"#3a7196\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"70\" y=\"138\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">V<\/text><text x=\"318\" y=\"195\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">右端<\/text><\/g><g data-mark=\"moment\"><line x1=\"41\" y1=\"213\" x2=\"320\" y2=\"213\" stroke=\"#89a3b3\" stroke-width=\"2\" stroke-dasharray=\"\"/><polyline points=\"44,213 78,237 112,254 146,263 180,267 214,263 248,254 282,237 316,213\" fill=\"none\" stroke=\"#ad6c2c\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"180\" y=\"286\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">M（正弯矩画在下侧）<\/text><\/g><\/svg>", "caption": "内力图是帮助找位置：弯矩峰在跨中，剪力绝对值峰在支座侧。"}, "steps": [{"label": "先用整梁平衡", "focus": ["uniform", "span", "shear"], "ask": {"type": "number", "prompt": "支座反力是多少？", "answer": 48, "unit": "kN", "tolerance": 0.05, "hint": "荷载 16×6，两边对称分一半。"}, "text": "<p>支座反力是 <math><mrow><mfrac><mrow><mi>qL<\/mi><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝48 kN，恰对应支座内侧剪力绝对值。<\/p>"}, {"label": "找跨中最大弯矩", "focus": ["span", "moment"], "ask": {"type": "number", "prompt": "跨中弯矩？", "answer": 72, "unit": "kN·m", "tolerance": 0.05, "hint": "用左半跨对跨中取矩：48×3−(16×3)×1.5。"}, "text": "<p>由半跨静力平衡，满跨均布的简支梁 <math><mrow><mi>M<\/mi><mo>=<\/mo><mfrac><mrow><mi>qL²<\/mi><\/mrow><mrow><mn>8<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝72 kN·m；换荷载或支承形式先重画内力。<\/p>", "formula": "<math><mrow><msub><mi>M<\/mi><mi>max<\/mi><\/msub><mo>=<\/mo><mfrac><mrow><mi>q<\/mi><msup><mi>L<\/mi><mn>2<\/mn><\/msup><\/mrow><mn>8<\/mn><\/mfrac><\/mrow><\/math>"}, {"label": "换单位算弹性边缘应力", "focus": ["moment"], "ask": {"type": "number", "prompt": "该处弹性弯曲应力？", "answer": 150, "unit": "MPa", "tolerance": 0.05, "hint": "72 kN·m＝72×10⁶ N·mm。"}, "text": "<p>应力＝<math><mrow><mfrac><mrow><mn>72000000<\/mn><\/mrow><mrow><mn>480000<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝150 MPa。此处算抗弯应力，不替代稳定、剪切与挠度验算。<\/p>", "formula": "<math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>M<\/mi><\/mrow><mrow><mi>W<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}], "summary": "同一根梁，抗弯找 M，抗剪找 V；先画图比先套公式可靠。", "chapter": 5}, {"id": "beam-service", "title": "挠度：I 用 cm⁴ 还是 mm⁴？", "ref": "C5 p1", "stem": "教学例：简支梁 L＝6 m，使用荷载 q＝12 kN/m，E＝206000 MPa，从截面表读到 I＝14400 cm⁴。题限 L/400。只看弹性挠度。", "figure": {"title": "挠度：I 用 cm⁴ 还是 mm⁴？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 265\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"263\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"load\"><rect x=\"26\" y=\"20\" width=\"310\" height=\"59\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"181.0\" y=\"43\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">使用组合：12 kN/m<\/text><text x=\"181.0\" y=\"63\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">L＝6000 mm<\/text><\/g><g data-mark=\"defl\"><line x1=\"34\" y1=\"118\" x2=\"326\" y2=\"118\" stroke=\"#70909c\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><polyline points=\"34,118 76,137 128,150 180,155 232,150 284,137 326,118\" fill=\"none\" stroke=\"#9e6228\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"180\" y1=\"118\" x2=\"180\" y2=\"153\" stroke=\"#884918\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"180,153 175.2,144.2 184.8,144.2\" fill=\"#884918\"/><text x=\"180\" y=\"177\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">跨中挠度<\/text><\/g><g data-mark=\"inertia\"><rect x=\"25\" y=\"193\" width=\"310\" height=\"55\" rx=\"5\" fill=\"#e3f2f9\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"180.0\" y=\"216\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">型钢表 I＝14400 cm⁴<\/text><text x=\"180.0\" y=\"236\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#435b6a\">1 cm⁴＝10000 mm⁴<\/text><\/g><\/svg>", "caption": "只演示同一组 N、mm 单位和使用组合，曲线不按比例。"}, "steps": [{"label": "取对单位和荷载", "focus": ["load", "inertia"], "ask": {"type": "choice", "prompt": "正确用于计算的输入是？", "choices": ["q＝12000 N/mm，I＝14400 mm⁴", "q＝12 N/mm，I＝144000000 mm⁴", "q＝12 N/mm，I＝144000 mm⁴", "q＝12 N/m，I＝144000000 mm⁴"], "answer": 1, "hint": "kN 与 m 同时乘 1000，四次长度量则每次都乘 10。"}, "text": "<p>单位固定成 N、mm：q＝12 N/mm，I＝14400×10⁴＝1.44×10⁸ mm⁴。<\/p>"}, {"label": "计算并与 L/400 比", "focus": ["defl"], "ask": {"type": "number", "prompt": "跨中挠度约多少？", "answer": 6.826456310679611, "unit": "mm", "tolerance": 0.08, "hint": "简支、满跨均布才用 5qL⁴/(384EI)。"}, "text": "<p>由弹性梁变形式，跨中挠度 <math><mrow><mfrac><mrow><mi>5qL⁴<\/mi><\/mrow><mrow><mi>384EI<\/mi><\/mrow><\/mfrac><\/mrow><\/math>≈6.83 mm。限值 6000÷400＝15 mm，本项满足。<\/p>", "formula": "<math><mrow><mi>δ<\/mi><mo>=<\/mo><mfrac><mrow><mn>5<\/mn><mi>q<\/mi><msup><mi>L<\/mi><mn>4<\/mn><\/msup><\/mrow><mrow><mn>384<\/mn><mi>E<\/mi><mi>I<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}], "summary": "I 是长度四次方；不是把型钢表里的数字原样放进公式。", "chapter": 5}, {"id": "beam-bracing", "title": "侧扭屈曲：把支撑放哪里才有用？", "ref": "C5 p1", "stem": "教学例：钢简支梁跨 8 m，跨中正弯，原先两端对受压翼缘有可靠侧向约束。现在拟在跨中增加可靠的抗侧移约束并按题给条件考虑有效。比较受压翼缘无侧撑段长度。", "figure": {"title": "侧扭屈曲：把支撑放哪里才有用？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"flange\"><rect x=\"29\" y=\"79\" width=\"302\" height=\"32\" rx=\"5\" fill=\"#bcdbea\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"179\" y=\"100\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">正弯矩：上翼缘受压<\/text><\/g><g data-mark=\"ends\"><line x1=\"38\" y1=\"57\" x2=\"38\" y2=\"142\" stroke=\"#55836d\" stroke-width=\"4\" stroke-dasharray=\"\"/><line x1=\"322\" y1=\"57\" x2=\"322\" y2=\"142\" stroke=\"#55836d\" stroke-width=\"4\" stroke-dasharray=\"\"/><text x=\"58\" y=\"48\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">端约束<\/text><text x=\"303\" y=\"48\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">端约束<\/text><\/g><g data-mark=\"middle\"><line x1=\"180\" y1=\"59\" x2=\"180\" y2=\"145\" stroke=\"#996032\" stroke-width=\"3\" stroke-dasharray=\"5 3\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">新增跨中侧撑<\/text><\/g><g data-mark=\"length\"><line x1=\"38\" y1=\"169\" x2=\"322\" y2=\"169\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><text x=\"109\" y=\"192\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">4 m<\/text><text x=\"251\" y=\"192\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">4 m<\/text><\/g><g data-mark=\"twist\"><polyline points=\"61,218 103,229 149,233 180,233 211,233 256,229 299,218\" fill=\"none\" stroke=\"#8976a0\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"180\" y=\"248\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">无侧撑时，受压翼缘可能侧移并带着梁扭<\/text><\/g><\/svg>", "caption": "只有能有效约束受压翼缘的侧向移动，才可以按题意缩短无侧撑长度。"}, "steps": [{"label": "建立场景：什么地方受压", "focus": ["flange", "twist"], "ask": {"type": "choice", "prompt": "跨中正弯，优先约束哪条翼缘侧移？", "choices": ["只约束下翼缘", "上翼缘", "哪一边都与失稳无关", "只在中性轴做标记"], "answer": 1, "hint": "正弯时上压下拉。"}, "text": "<p>上翼缘压缩后可能侧移；受压翼缘的失稳不是梁只在平面内下挠。<\/p>"}, {"label": "按支点分段，而非改全跨", "focus": ["middle", "ends", "length"], "ask": {"type": "number", "prompt": "新增一个有效跨中支点后，最大无侧撑段长？", "answer": 4, "unit": "m", "tolerance": 0.05, "hint": "把 8 m 按中点分成两段。"}, "text": "<p>两段均 4 m。跨度仍为 8 m，普通平面内 M 图不因此一律改变。是否还要验稳定及取系数，应按题给约束和荷载位置。<\/p>"}], "summary": "无侧撑长度不是梁计算跨度，更不是截面尺寸。", "chapter": 5}, {"id": "beam-stiffener", "title": "薄腹板：支座反力靠哪条路传下去？", "ref": "C5 p1", "stem": "教学识图：梁端支承反力 180 kN。题设腹板局部承压已判不足、梁整体稳定通过。判断支座区构造处理的首要方向。", "figure": {"title": "薄腹板：支座反力靠哪条路传下去？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"web\"><rect x=\"20\" y=\"68\" width=\"313\" height=\"120\" rx=\"5\" fill=\"#e9eff2\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"19\" y=\"61\" width=\"315\" height=\"11\" rx=\"5\" fill=\"#88afc0\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"19\" y=\"184\" width=\"315\" height=\"12\" rx=\"5\" fill=\"#88afc0\" stroke=\"#507485\" stroke-width=\"1.5\"/><\/g><g data-mark=\"reaction\"><line x1=\"53\" y1=\"242\" x2=\"53\" y2=\"194\" stroke=\"#9c562e\" stroke-width=\"4\" stroke-dasharray=\"\"/><polygon points=\"53,194 57.8,202.8 48.2,202.8\" fill=\"#9c562e\"/><text x=\"139\" y=\"238\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">支座反力 180 kN<\/text><\/g><g data-mark=\"stiff\"><rect x=\"46\" y=\"77\" width=\"12\" height=\"105\" rx=\"5\" fill=\"#b7d4df\" stroke=\"#507485\" stroke-width=\"1.5\"/><line x1=\"128\" y1=\"129\" x2=\"63\" y2=\"129\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"63,129 71.8,124.2 71.8,133.8\" fill=\"#13597c\"/><text x=\"172\" y=\"122\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">支承加劲肋<\/text><\/g><g data-mark=\"span\"><polyline points=\"172,85 242,111 301,165\" fill=\"none\" stroke=\"#7a648c\" stroke-width=\"2\" stroke-dasharray=\"4 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"258\" y=\"105\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">腹板板格<\/text><\/g><\/svg>", "caption": "支承加劲肋靠近反力进入的位置，图上斜线表示腹板可能的不同板格响应。"}, "steps": [{"label": "先定位失效，而非笼统加钢", "focus": ["reaction", "web"], "ask": {"type": "choice", "prompt": "本题首要处理哪个区域？", "choices": ["支座附近腹板承压", "跨中上翼缘侧扭", "跨中受拉翼缘疲劳", "简支跨度几何变化"], "answer": 0, "hint": "题内已明确是集中反力处局部承压不足。"}, "text": "<p>反力经支座和下翼缘进入腹板，局部应力集中在力进入处。<\/p>"}, {"label": "认清合适的传力部件", "focus": ["stiff", "reaction"], "ask": {"type": "choice", "prompt": "在题给组合作用下更直接的构造方向？", "choices": ["只加跨中侧撑", "只提高跨中截面模量", "在支座深化支承加劲与传力构造", "只把腹板画厚一点而不验算"], "answer": 2, "hint": "让集中反力有明确的力路，再按题验算支承构造。"}, "text": "<p>设置支承加劲肋后还须按题验其承压、稳定、与腹板及翼缘的连接，不能一画就算通过。<\/p>"}], "summary": "考题先分“整体扭了”和“某处板压坏了”，两者改法不同。", "chapter": 5}, {"id": "section-superposition", "title": "压弯截面：两侧应力怎么叠加？", "ref": "C6 p1", "stem": "教学例：以压为正。截面平均轴压应力 50 MPa，绕指定轴的弹性弯曲在上边加压 75 MPa、下边减压 75 MPa。先算两个边缘，再辨本题不是整体稳定验算。", "figure": {"title": "压弯截面：两侧应力怎么叠加？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"axial\"><rect x=\"24\" y=\"73\" width=\"78\" height=\"124\" rx=\"5\" fill=\"#bcdceb\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"63\" y=\"50\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">均匀轴压<\/text><text x=\"63\" y=\"136\" text-anchor=\"middle\" font-size=\"17\" font-weight=\"600\" fill=\"#173446\">+50<\/text><\/g><g data-mark=\"bending\"><polyline points=\"125,75 197,198\" fill=\"none\" stroke=\"#aa662e\" stroke-width=\"3\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"161\" y1=\"73\" x2=\"161\" y2=\"199\" stroke=\"#8a9ca0\" stroke-width=\"1\" stroke-dasharray=\"4 3\"/><text x=\"161\" y=\"50\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">弯曲分量<\/text><text x=\"129\" y=\"69\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">+75<\/text><text x=\"192\" y=\"217\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">−75<\/text><\/g><g data-mark=\"top\"><rect x=\"222\" y=\"74\" width=\"116\" height=\"45\" rx=\"5\" fill=\"#e4edda\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"280\" y=\"103\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#173446\">上缘：？<\/text><\/g><g data-mark=\"bottom\"><rect x=\"222\" y=\"150\" width=\"116\" height=\"45\" rx=\"5\" fill=\"#f4e2c8\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"280\" y=\"179\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#173446\">下缘：？<\/text><\/g><text x=\"180\" y=\"242\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">题设：压正，拉负  ·  单位 MPa<\/text><\/svg>", "caption": "上、下位置要配对相加；图形用来区分均匀分量和弯曲分量。"}, "steps": [{"label": "压边加压", "focus": ["axial", "bending", "top"], "ask": {"type": "number", "prompt": "上缘应力（带符号）？", "answer": 125, "unit": "MPa", "tolerance": 0.05, "hint": "同属上边，＋50 与＋75 相加。"}, "text": "<p>如弹性叠加，<math><mrow><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A<\/mi><\/mrow><\/mfrac><mo>+<\/mo><mfrac><mrow><mi>M<\/mi><\/mrow><mrow><mi>W<\/mi><\/mrow><\/mfrac><\/mrow><\/math> 对应本题上边；50＋75＝+125 MPa（压）。<\/p>", "formula": "<math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A<\/mi><\/mrow><\/mfrac><mo>±<\/mo><mfrac><mrow><mi>M<\/mi><\/mrow><mrow><mi>W<\/mi><\/mrow><\/mfrac><\/mrow><\/math>"}, {"label": "另一边可能反号", "focus": ["axial", "bending", "bottom"], "ask": {"type": "number", "prompt": "下缘应力（带符号）？", "answer": -25, "unit": "MPa", "tolerance": 0.05, "hint": "压为正，50 减去 75。"}, "text": "<p>50−75＝−25 MPa，为拉应力。“受压构件”并不意味着截面每一点都受压。<\/p>"}, {"label": "判定到底算了什么", "focus": ["top", "bottom"], "ask": {"type": "choice", "prompt": "上面的方法直接检验的是哪件事？", "choices": ["平面外整体稳定", "板件局部屈曲", "弹性截面应力", "柱脚底板承压"], "answer": 2, "hint": "这里没有计算长度和稳定系数，只算截面应力。"}, "text": "<p>截面应力不是整体稳定结论。压弯还要分面内、面外及板件等检查。<\/p>"}], "summary": "先逐边带符号叠加，再确认这个式子回答的是哪类问题。", "chapter": 6}, {"id": "second-order", "title": "二阶效应：偏了 12 mm，为什么还有弯矩？", "ref": "C6 p1", "stem": "教学例：某截面轴压 N＝500 kN，一阶已有弯矩 32 kN·m。题给受压后的横移 12 mm，在该截面按同向附加弯矩 Nδ 作演示。", "figure": {"title": "二阶效应：偏了 12 mm，为什么还有弯矩？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"column\"><line x1=\"73\" y1=\"52\" x2=\"73\" y2=\"222\" stroke=\"#67869a\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/><polyline points=\"73,52 98,84 108,131 97,178 73,222\" fill=\"none\" stroke=\"#236982\" stroke-width=\"4\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"169\" y=\"170\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">变形后柱轴线<\/text><\/g><g data-mark=\"load\"><line x1=\"73\" y1=\"18\" x2=\"73\" y2=\"50\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"73,50 68.2,41.2 77.8,41.2\" fill=\"#13597c\"/><text x=\"187\" y=\"37\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#173446\">N＝500 kN<\/text><\/g><g data-mark=\"delta\"><line x1=\"73\" y1=\"128\" x2=\"108\" y2=\"128\" stroke=\"#a45c2e\" stroke-width=\"3\" stroke-dasharray=\"\"/><circle cx=\"108\" cy=\"128\" r=\"5\" fill=\"#a45c2e\" stroke=\"none\"/><text x=\"184\" y=\"127\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#173446\">δ＝12 mm<\/text><\/g><g data-mark=\"moment\"><rect x=\"190\" y=\"186\" width=\"143\" height=\"44\" rx=\"5\" fill=\"#f0e7ce\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"260\" y=\"214\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">一阶 32 kN·m<\/text><\/g><\/svg>", "caption": "已知位移只是为展示二阶项来自何处，不用于代替规范稳定式。"}, "steps": [{"label": "找轴力与形心的距离", "focus": ["load", "column", "delta"], "ask": {"type": "number", "prompt": "附加弯矩 Nδ 是多少？", "answer": 6, "unit": "kN·m", "tolerance": 0.05, "hint": "12 mm 转为 0.012 m；500×0.012。"}, "text": "<p>在这个变形几何中，轴力到截面形心的力臂为 0.012 m，产生 6 kN·m 附加弯矩。<\/p>"}, {"label": "合起来不是直接乘系数", "focus": ["delta", "moment"], "ask": {"type": "number", "prompt": "本题同号叠加后弯矩？", "answer": 38, "unit": "kN·m", "tolerance": 0.05, "hint": "题明确同方向。把附加的 6 加到一阶 32。"}, "text": "<p>32＋6＝38 kN·m。实际要由分析或适用稳定公式确定变形放大，不能给所有截面固定加 6。<\/p>"}], "summary": "侧移使轴力多出力臂；同样的 N 会在变形后的结构上产生额外作用。", "chapter": 6}, {"id": "in-out-plane", "title": "压弯两张视图：这道支撑算哪边？", "ref": "C6 p1", "stem": "教学例：柱高 6 m，单向弯曲。题给平面内两端约束，计算长度取 6 m；向平面外新增 3 m 高的可靠中间侧撑，题设该方向计算长度取 3 m。面内 i＝80 mm、面外 i＝30 mm。", "figure": {"title": "压弯两张视图：这道支撑算哪边？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"in\"><rect x=\"21\" y=\"26\" width=\"149\" height=\"49\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"95\" y=\"56\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">弯矩作用平面内<\/text><line x1=\"95\" y1=\"87\" x2=\"95\" y2=\"211\" stroke=\"#277485\" stroke-width=\"6\" stroke-dasharray=\"\"/><text x=\"99\" y=\"237\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">i＝80 mm<\/text><\/g><g data-mark=\"out\"><rect x=\"190\" y=\"26\" width=\"149\" height=\"49\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"264\" y=\"56\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">弯矩作用平面外<\/text><line x1=\"264\" y1=\"87\" x2=\"264\" y2=\"211\" stroke=\"#277485\" stroke-width=\"6\" stroke-dasharray=\"\"/><text x=\"265\" y=\"237\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">i＝30 mm<\/text><\/g><g data-mark=\"brace\"><line x1=\"264\" y1=\"149\" x2=\"325\" y2=\"149\" stroke=\"#996230\" stroke-width=\"4\" stroke-dasharray=\"\"/><polyline points=\"325,137 325,163\" fill=\"none\" stroke=\"#996230\" stroke-width=\"4\" stroke-dasharray=\"\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"306\" y=\"178\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">侧撑<\/text><\/g><g data-mark=\"ends\"><line x1=\"69\" y1=\"90\" x2=\"121\" y2=\"90\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><line x1=\"68\" y1=\"208\" x2=\"122\" y2=\"208\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><line x1=\"238\" y1=\"90\" x2=\"290\" y2=\"90\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><line x1=\"237\" y1=\"208\" x2=\"291\" y2=\"208\" stroke=\"#45667c\" stroke-width=\"2\" stroke-dasharray=\"\"/><\/g><\/svg>", "caption": "本题已给计算长度假定；约束在图上是方向性的。不能只看有无节点。"}, "steps": [{"label": "两个方向分别取长度", "focus": ["in", "out", "brace"], "ask": {"type": "choice", "prompt": "新增侧撑直接改变哪一项？", "choices": ["面内计算长度", "面外计算长度", "钢材弹性模量", "截面回转半径"], "answer": 1, "hint": "新增约束只限制向图右视图所示的方向侧移。"}, "text": "<p>题设面外计算长度减为 3 m，面内仍 6 m。材料和截面没有改变。<\/p>"}, {"label": "不能只比长度", "focus": ["in", "out"], "ask": {"type": "number", "prompt": "这次面外长细比？", "answer": 100, "unit": "", "tolerance": 0.05, "hint": "l₀＝3000 mm，i＝30 mm。"}, "text": "<p>面外 3000÷30＝100，面内 6000÷80＝75。面外计算长度短，长细比仍更大。<\/p>"}, {"label": "这是筛查，不是完整稳定结论", "focus": ["out", "brace"], "ask": {"type": "choice", "prompt": "接下来正确做法是？", "choices": ["只验面内", "只凭 λ 判定面外一定控制", "分别采用面内和面外的稳定条件验算", "两方向直接平均"], "answer": 2, "hint": "面外可能有弯扭，稳定参数和公式不同。"}, "text": "<p>长细比只能说明几何柔度。要按题用两套相应公式，按各自条件查系数，再给最终结论。<\/p>"}], "summary": "靠支撑方向与回转半径一起读题，不能套同一根计算长度。", "chapter": 6}, {"id": "base-rocking", "title": "偏心柱脚：轴力乘偏距后看哪里被压？", "ref": "C6 p1", "stem": "教学例：N＝400 kN 竖直向下，作用线向右偏 75 mm。只求一阶弯矩及受压偏重方向；不直接确定锚栓拉力或接触区。", "figure": {"title": "偏心柱脚：轴力乘偏距后看哪里被压？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"base\"><rect x=\"28\" y=\"165\" width=\"304\" height=\"35\" rx=\"5\" fill=\"#ddcebc\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"48\" y=\"151\" width=\"264\" height=\"15\" rx=\"5\" fill=\"#99b9c8\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"181\" y=\"224\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">柱脚底板与基础<\/text><\/g><g data-mark=\"axis\"><line x1=\"180\" y1=\"28\" x2=\"180\" y2=\"151\" stroke=\"#71929e\" stroke-width=\"2\" stroke-dasharray=\"4 3\"/><text x=\"141\" y=\"44\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">截面中心<\/text><\/g><g data-mark=\"ecc\"><line x1=\"180\" y1=\"85\" x2=\"236\" y2=\"85\" stroke=\"#a15c30\" stroke-width=\"3\" stroke-dasharray=\"\"/><text x=\"206\" y=\"108\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">75 mm<\/text><\/g><g data-mark=\"force\"><line x1=\"236\" y1=\"28\" x2=\"236\" y2=\"142\" stroke=\"#13597c\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"236,142 231.2,133.2 240.8,133.2\" fill=\"#13597c\"/><text x=\"272\" y=\"53\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">400 kN<\/text><\/g><g data-mark=\"side\"><line x1=\"235\" y1=\"169\" x2=\"289\" y2=\"169\" stroke=\"#9b502f\" stroke-width=\"5\" stroke-dasharray=\"\"/><text x=\"276\" y=\"249\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">压重方向在偏荷一侧<\/text><\/g><\/svg>", "caption": "这个图只检查力臂和方向；是否脱开需要更多几何与接触条件。"}, "steps": [{"label": "分清轴力和弯矩的来源", "focus": ["axis", "force", "ecc"], "ask": {"type": "number", "prompt": "关于中心的一阶弯矩大小？", "answer": 30, "unit": "kN·m", "tolerance": 0.05, "hint": "400 kN×0.075 m。"}, "text": "<p>M＝N×e＝30 kN·m。偏距是竖直力作用线到轴心的水平距离。<\/p>"}, {"label": "先说方向，不猜接触状态", "focus": ["base", "force"], "ask": {"type": "choice", "prompt": "题设 400 kN 偏右，哪边压得更重？", "choices": ["左边", "左右一定一样", "右边", "无法判断方向"], "answer": 2, "hint": "看力的作用线更靠哪边，不能因此直接猜另一边已拉开。"}, "text": "<p>右边压重。另一边会不会脱开、锚栓是否受拉，要结合底板尺寸、接触和题设设计模型。<\/p>", "revealFocus": ["side"]}], "summary": "偏心先定 M＝Ne 与符号，再单独验柱脚接触和锚固。", "chapter": 6}, {"id": "stage-composite", "title": "施工到使用：同一根梁，截面会“换班”", "ref": "C7 p1", "stem": "教学例：无支撑现浇组合梁。钢梁自重 3 kN/m，湿混凝土 7 kN/m，硬化后再加使用荷载 5 kN/m。本练习只区分新增荷载的作用阶段，不验承载值。", "figure": {"title": "施工到使用：同一根梁，截面会“换班”", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 265\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"263\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"wet\"><rect x=\"21\" y=\"49\" width=\"148\" height=\"42\" rx=\"5\" fill=\"#dac9ae\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"95\" y=\"73\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">湿混凝土 7<\/text><rect x=\"35\" y=\"100\" width=\"120\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"88\" y=\"110\" width=\"14\" height=\"56\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"35\" y=\"164\" width=\"120\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"95\" y=\"150\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">钢梁<\/text><text x=\"95\" y=\"219\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">无支撑施工<\/text><\/g><g data-mark=\"dry\"><rect x=\"192\" y=\"49\" width=\"146\" height=\"42\" rx=\"5\" fill=\"#bfe0d0\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"265\" y=\"73\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">硬化后新增 5<\/text><rect x=\"205\" y=\"95\" width=\"120\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"258\" y=\"108\" width=\"14\" height=\"56\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"205\" y=\"164\" width=\"120\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"263\" y=\"219\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">组合条件成立<\/text><\/g><g data-mark=\"steel\"><text x=\"97\" y=\"245\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">自重 3 kN/m<\/text><\/g><g data-mark=\"stud\"><circle cx=\"232\" cy=\"91\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"262\" cy=\"91\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><circle cx=\"294\" cy=\"91\" r=\"5\" fill=\"#285a70\" stroke=\"none\"/><\/g><\/svg>", "caption": "左侧湿态、右侧硬化。数值单位 kN/m，自重在施工就存在。"}, "steps": [{"label": "先判湿态承重截面", "focus": ["wet", "steel"], "ask": {"type": "number", "prompt": "施工阶段钢梁承受题给两项合计多少？", "answer": 10, "unit": "kN/m", "tolerance": 0.05, "hint": "无支撑时湿混凝土不作为已经组合的截面，要加上钢梁自重。"}, "text": "<p>3＋7＝10 kN/m 由钢梁先承受。若题设有临时支撑则需按规定施工方案改变受力模型。<\/p>"}, {"label": "硬化后再施加新增荷载", "focus": ["dry", "stud"], "ask": {"type": "number", "prompt": "给组合截面的这项新增荷载多少？", "answer": 5, "unit": "kN/m", "tolerance": 0.05, "hint": "读“硬化后再加”的一项，不是把此前的应力归零。"}, "text": "<p>组合开始工作后，新加的使用荷载是 5 kN/m。此前钢梁的应力/变形仍要按题设作用阶段处理。<\/p>"}, {"label": "判断把所有荷载一键合并的错因", "focus": ["wet", "dry"], "ask": {"type": "choice", "prompt": "为什么不把全部 15 kN/m 当作一次作用在组合截面？", "choices": ["题内材料强度永远一样", "无支撑施工期组合尚未形成", "跨度不同", "恒载不能产生弯矩"], "answer": 1, "hint": "先前加载时，混凝土还不能参与组合。"}, "text": "<p>阶段截面和刚度不同，按先后算各阶段效应，再按相应要求组合。<\/p>"}], "summary": "混凝土什么时候达到可参与受力的状态，决定该笔荷载由谁承担。", "chapter": 7}, {"id": "stud-count", "title": "栓钉：纵向剪力为什么一定向上取整？", "ref": "C7 p1", "stem": "教学例：控制区段总纵向界面剪力 340 kN；题给每个栓钉有效抗力 58 kN，假定同规格均分且暂不考虑最大最小间距、构造与其它限制。", "figure": {"title": "栓钉：纵向剪力为什么一定向上取整？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"slab\"><rect x=\"21\" y=\"51\" width=\"320\" height=\"55\" rx=\"5\" fill=\"#cfe2cd\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"176\" y=\"80\" text-anchor=\"middle\" font-size=\"16\" font-weight=\"600\" fill=\"#173446\">混凝土板<\/text><\/g><g data-mark=\"steel\"><rect x=\"24\" y=\"121\" width=\"314\" height=\"27\" rx=\"5\" fill=\"#91b7c8\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"178\" y=\"142\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">钢梁上翼缘<\/text><\/g><g data-mark=\"stud\"><rect x=\"50\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"101\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"152\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"203\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"254\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"305\" y=\"97\" width=\"9\" height=\"26\" rx=\"5\" fill=\"#547485\" stroke=\"#507485\" stroke-width=\"1.5\"/><\/g><g data-mark=\"long\"><line x1=\"59\" y1=\"112\" x2=\"300\" y2=\"112\" stroke=\"#a1542d\" stroke-width=\"3\" stroke-dasharray=\"\"/><polygon points=\"300,112 291.2,116.8 291.2,107.2\" fill=\"#a1542d\"/><text x=\"180\" y=\"192\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"600\" fill=\"#173446\">区段纵向需传 340 kN<\/text><\/g><g data-mark=\"single\"><text x=\"180\" y=\"224\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">单个有效抗力 58 kN<\/text><\/g><\/svg>", "caption": "界面剪力沿梁长，不是竖向剪力 V 直接除以栓钉承载。"}, "steps": [{"label": "认清哪一种剪力", "focus": ["slab", "steel", "long"], "ask": {"type": "choice", "prompt": "本题 340 kN 对应哪种传递？", "choices": ["整根钢梁的竖向支座反力", "板与钢梁界面的纵向剪力", "混凝土板自重", "跨中的扭矩"], "answer": 1, "hint": "看图中箭头沿梁长而非竖直。"}, "text": "<p>栓钉限制钢梁与板沿长度方向相对滑移。题给总作用与单件抗力必须是同一种量。<\/p>"}, {"label": "算数量并验证少一个", "focus": ["single", "stud"], "ask": {"type": "number", "prompt": "最少几个？", "answer": 6, "unit": "个", "tolerance": 0.05, "hint": "340÷58≈5.86，需取整数使总抗力不小于需求。"}, "text": "<p>5 个只有 290 kN，6 个有 348 kN，因此最少 6 个（仅题给承载条件）。实际还要验布置和构造。<\/p>"}], "summary": "别把数值四舍五入碰运气：用少一个是否够来复核。", "chapter": 7}, {"id": "composite-neutral", "title": "正弯组合梁：中和轴在板内还是在钢里？", "ref": "C7 p1", "stem": "教学简化塑性例：完全组合、正弯，约定钢截面全拉力 540 kN；板全厚最大压合力 720 kN。板厚 120 mm，有效宽度和压应力在压区内按给定均匀。给定钢拉合力作用点距板顶 330 mm。", "figure": {"title": "正弯组合梁：中和轴在板内还是在钢里？", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 360 260\"><rect x=\"1\" y=\"1\" width=\"358\" height=\"258\" rx=\"12\" fill=\"#f4f8fa\" stroke=\"#bbd0d9\" stroke-width=\"1.5\"/><g data-mark=\"slab\"><rect x=\"35\" y=\"49\" width=\"203\" height=\"77\" rx=\"5\" fill=\"#d3e8da\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"136\" y=\"72\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">板厚 120 mm<\/text><text x=\"136\" y=\"102\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">全压合力上限 720 kN<\/text><\/g><g data-mark=\"steel\"><rect x=\"69\" y=\"142\" width=\"135\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"129\" y=\"153\" width=\"15\" height=\"55\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><rect x=\"69\" y=\"208\" width=\"135\" height=\"12\" rx=\"5\" fill=\"#d8e7ec\" stroke=\"#507485\" stroke-width=\"1.5\"/><text x=\"136\" y=\"246\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#173446\">全钢拉力 540 kN<\/text><\/g><g data-mark=\"axis\"><line x1=\"39\" y1=\"109\" x2=\"237\" y2=\"109\" stroke=\"#986333\" stroke-width=\"3\" stroke-dasharray=\"5 3\"/><text x=\"285\" y=\"117\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">板内待定位<\/text><\/g><g data-mark=\"lever\"><line x1=\"262\" y1=\"55\" x2=\"262\" y2=\"211\" stroke=\"#70939e\" stroke-width=\"2\" stroke-dasharray=\"\"/><text x=\"296\" y=\"170\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#173446\">330 mm<\/text><\/g><\/svg>", "caption": "钢截面合力位置由题给，图线只是示意；只做基本平衡和力臂推导。"}, "steps": [{"label": "先判塑性中和轴位置", "focus": ["slab", "steel"], "ask": {"type": "choice", "prompt": "哪一个区域能提供恰好的 540 kN 压力？", "choices": ["板内只压一部分", "钢截面全压", "必须板全压且部分钢压", "完全没有受压区"], "answer": 0, "hint": "板全压可供 720，大于所需的 540。"}, "text": "<p>在本题均匀应力简化下，板不必全部受压。中和轴落在板内，钢截面全受拉。<\/p>", "revealFocus": ["axis"]}, {"label": "由压力平衡求压区深度", "focus": ["axis", "slab"], "ask": {"type": "number", "prompt": "压区自板顶向下多少？", "answer": 90, "unit": "mm", "tolerance": 0.05, "hint": "在宽度和应力不变的模型中，压力与压区厚度成正比。"}, "text": "<p>压区厚度＝120×<math><mrow><mfrac><mrow><mn>540<\/mn><\/mrow><mrow><mn>720<\/mn><\/mrow><\/mfrac><\/mrow><\/math>＝90 mm，压合力作用于距板顶 45 mm。<\/p>"}, {"label": "用合力之间的力臂", "focus": ["steel", "lever", "slab"], "ask": {"type": "number", "prompt": "弯矩抵抗值是多少？", "answer": 153.9, "unit": "kN·m", "tolerance": 0.05, "hint": "两合力相等为 540，间距为 330−45＝285 mm。"}, "text": "<p>两合力组成力偶，力臂 0.285 m，抗弯 540×0.285＝153.9 kN·m。部分剪切连接、支座负弯矩及其他材料模型不使用此例假定。<\/p>", "formula": "<math><mrow><mi>M<\/mi><mo>=<\/mo><mi>C<\/mi><mi>z<\/mi><\/mrow><\/math>"}], "summary": "先判中和轴，再做拉压平衡，最后用两个合力的形心距离。", "chapter": 7}], "units": [{"n": 1, "th": "t1", "title": "绪论", "short": "绪论", "idea": "先理解力怎么传，再判断题目是在问会不会失效，还是能不能正常使用。", "sections": [{"h": "1.1–1.2｜为什么大跨会用钢？", "b": "<p>钢材强度较高、构件可工厂制作，常见于桥梁、大跨度屋盖、高层和工业建筑。强度高不意味着构件永远不会屈曲；细杆可能还没屈服就弯了。腐蚀、防火和维护是设计条件，不是强度公式能代替的。<\/p>"}, {"h": "1.3｜两类极限状态", "b": "<p>承载能力极限状态关注强度破坏、丧失稳定、失去平衡等；正常使用极限状态关注过大变形、振动及功能。承载通过不能推出使用通过。做题先圈“破坏／失稳”还是“挠度／振动”。<\/p>"}, {"h": "1.3｜效应、抗力与荷载口径", "b": "<p>先做结构分析：荷载产生轴力、剪力、弯矩或变形。承载比较的是同一个物理量的效应和抗力；正常使用按题设对应组合和限值。不能用 kN 与 MPa 比，也不能默认两类验算使用同一套内力。<\/p>"}, {"h": "1.4｜把理论放回传力路径", "b": "<p>沿屋面、次梁、主梁、柱、基础追力。每经过一个连接都可能出现新的破坏面，每改一个支撑都会改变传力或稳定约束。力量不在示意图里的箭头终点凭空消失。<\/p>"}], "traps": ["用承载组合算好后，不能自动宣告正常使用满足。", "未确认荷载位置和约束前，不要把支座反力平分。"], "map": [["为什么大跨会用钢？", "钢材强度较高、构件可工厂制作，常见于桥梁、大跨度屋盖、高层和工业建筑。", [["屋盖传力：力从哪儿到哪儿？", "先沿物理支承追力，再用平衡分配，别把梁载直接算到柱脚。"]]], ["两类极限状态", "承载能力极限状态关注强度破坏、丧失稳定、失去平衡等；正常使用极限状态关注过大变形、振动及功能。", [["双限状态：梁没坏，为什么仍不能用？", "承载和使用是并列检查，不是从一个结论推出另一个。"]]], ["效应、抗力与荷载口径", "先做结构分析：荷载产生轴力、剪力、弯矩或变形。", [["效应与抗力：90 kN·m 不是 90 MPa", "工程题先让单位和对象对上，再看数值大小。"]]], ["把理论放回传力路径", "沿屋面、次梁、主梁、柱、基础追力。", []]], "cards": [["截面应力未到屈服，细长压杆却突然侧弯，属于？", "承载能力问题。产生的是失稳，不要求材料先屈服。"], ["梁不破坏，但吊顶因下挠开裂，最先查？", "正常使用变形。识别现象是功能受损，先按使用条件验挠度。"], ["已知设计弯矩 62 kN·m，最直接与哪项比较？", "同单位的抗弯承载力。效应与抗力必须是同一种量。"], ["屋面次梁的支座在主梁上，竖向力下一站？", "主梁。荷载沿构件及连接依次传递。"], ["钢构件已满足承载，哪项仍需要另判？", "使用挠度是否超限。不同极限状态的物理目标不同。"], ["换用更高牌号，哪项不能顺手当成同比增加？", "弹性刚度及失稳荷载。弹性刚度还取决于 E 与截面几何；稳定还取决于边界。"], ["为什么使用挠度不直接沿用承载组合？", "验算目标和组合口径不同。按课程题设为每个验算选对应组合，不能混用。"]], "mcq": [["截面应力未到屈服，细长压杆却突然侧弯，属于？", ["承载能力问题", "施工误差统计", "耐腐蚀等级", "正常使用挠度"], 0, "产生的是失稳，不要求材料先屈服。", "C1 p1"], ["梁不破坏，但吊顶因下挠开裂，最先查？", ["正常使用变形", "材料屈服强度", "抗剪强度上限", "螺栓孔直径"], 0, "识别现象是功能受损，先按使用条件验挠度。", "C1 p1"], ["已知设计弯矩 62 kN·m，最直接与哪项比较？", ["剪力 62 kN", "截面面积 2800 mm²", "同单位的抗弯承载力", "钢材强度 215 MPa"], 2, "效应与抗力必须是同一种量。", "C1 p1"], ["屋面次梁的支座在主梁上，竖向力下一站？", ["地基直接受荷", "柱脚直接受荷", "主梁", "屋面板"], 2, "荷载沿构件及连接依次传递。", "C1 p1"], ["钢构件已满足承载，哪项仍需要另判？", ["钢结构是否有重量", "单位能否省略", "同项抗力是否大于自己", "使用挠度是否超限"], 3, "不同极限状态的物理目标不同。", "C1 p1"], ["换用更高牌号，哪项不能顺手当成同比增加？", ["弹性刚度及失稳荷载", "题设屈服强度", "所选材料的强度表行", "钢材牌号本身"], 0, "弹性刚度还取决于 E 与截面几何；稳定还取决于边界。", "C1 p1"], ["为什么使用挠度不直接沿用承载组合？", ["挠度与荷载无关", "承载组合一定偏小", "挠度只由自重决定", "验算目标和组合口径不同"], 3, "按课程题设为每个验算选对应组合，不能混用。", "C1 p1"]]}, {"n": 2, "th": "t1", "title": "钢结构的材料", "short": "钢结构的材料", "idea": "从应力—应变曲线读力学指标；强度、刚度、韧性、疲劳要用不同证据。", "sections": [{"h": "2.1–2.2｜拉伸曲线怎么读", "b": "<p>钢材受拉初期近似线弹性，斜率是弹性模量。明显屈服的材料在屈服附近会出现应变大量增加；峰值是抗拉强度对应的应力，断裂不是峰值的同义词。韧性破坏能显著变形，脆性破坏征兆少。<\/p>"}, {"h": "2.3–2.5｜冲击、低温和缺口", "b": "<p>冷弯试验看规定弯曲条件下是否开裂；冲击试验涉及动态吸能。低温、焊接缺陷、尖锐缺口和较强约束都可能使脆断风险上升。强度数值不能替代材料质量等级和使用温度要求。<\/p>"}, {"h": "2.6｜疲劳看范围，不看一次峰值", "b": "<p>应力范围用最大值减最小值；受拉为正、受压为负的符号要保留。焊接细节、缺口与循环次数是关键。疲劳题先圈应力范围、循环次数和细节类别，再按题指定办法校核。<\/p>"}, {"h": "2.7｜牌号不是直接代值", "b": "<p>书中附表 1-1 的列按应力类型区分，行随钢材类别、厚度而变。Q235 的 235 不是任何厚度下都能代入的强度设计值。铆焊或螺栓连接的设计值另看连接表；轴心构件的厚度口径见表下注。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>疲劳的两个端点：<\/b><math><mrow><mi>Δσ<\/mi><mo>=<\/mo><msub><mi>σ<\/mi><mi>max<\/mi><\/msub><mo>−<\/mo><msub><mi>σ<\/mi><mi>min<\/mi><\/msub><\/mrow><\/math><\/p>"}], "traps": ["Q235 的 235 不是沿整张强度设计值表通用的输入。", "应力范围不是半幅；遇到负最小值要保留符号。"], "map": [["拉伸曲线怎么读", "钢材受拉初期近似线弹性，斜率是弹性模量。", [["看曲线找 E、屈服和峰值", "斜率、首个屈服标志、最高应力读在不同位置。"]]], ["冲击、低温和缺口", "冷弯试验看规定弯曲条件下是否开裂；冲击试验涉及动态吸能。", [["附表 1-1：16 mm 正好在哪一档？", "固定顺序：材料 → 厚度行 → 强度类型列 → 单位。"]]], ["疲劳看范围，不看一次峰值", "应力范围用最大值减最小值；受拉为正、受压为负的符号要保留。", [["疲劳：跨过零的应力范围怎样取？", "遇到疲劳先圈“范围”及符号，再确认细节类别和次数。"]]], ["牌号不是直接代值", "书中附表 1-1 的列按应力类型区分，行随钢材类别、厚度而变。", []]], "cards": [["拉伸曲线弹性直线段的斜率是什么？", "弹性模量。斜率描述弹性应力每随单位应变增加多少。"], ["较适合比较 −20 ℃ 缺口试样冲击吸能的是？", "冲击韧性。低温冲击不是静拉试验；吸收能量是关键。"], ["循环应力上限 +85、下限 −35 MPa，应力范围？", "120 MPa。上限减下限，即 85−(−35)；60 是半幅。"], ["Q235 板厚 20 mm，按本书附表 1-1 抗弯列取？", "205 MPa。>16 至 40 mm 行与抗拉、抗压、抗弯的共用列交叉为 205；120 是同厚度剪切列。"], ["哪项最容易使名义平均应力低、局部应力高？", "尖孔边和突变截面。力流在缺口附近绕行，局部应力集中。"], ["两种钢屈服强度不同，E 均给为 206 GPa，同一弹性应力下？", "弹性应变相同。在线弹性范围，ε＝σ/E；屈服强度不是斜率。"], ["焊接细节的百万次疲劳验证，首要补什么信息？", "细节类别及应力范围。疲劳寿命依赖重复应力和具体构造细节。"]], "mcq": [["拉伸曲线弹性直线段的斜率是什么？", ["屈服强度", "弹性模量", "抗拉强度", "延伸率"], 1, "斜率描述弹性应力每随单位应变增加多少。", "C2 p1"], ["较适合比较 −20 ℃ 缺口试样冲击吸能的是？", ["静载屈服强度", "冲击韧性", "计算长度系数", "净截面面积"], 1, "低温冲击不是静拉试验；吸收能量是关键。", "C2 p1"], ["循环应力上限 +85、下限 −35 MPa，应力范围？", ["50 MPa", "120 MPa", "85 MPa", "60 MPa"], 1, "上限减下限，即 85−(−35)；60 是半幅。", "C2 p1"], ["Q235 板厚 20 mm，按本书附表 1-1 抗弯列取？", ["215 MPa", "235 MPa", "120 MPa", "205 MPa"], 3, ">16 至 40 mm 行与抗拉、抗压、抗弯的共用列交叉为 205；120 是同厚度剪切列。", "C2 p2"], ["哪项最容易使名义平均应力低、局部应力高？", ["均匀平滑的平板", "单纯加长尺子", "尖孔边和突变截面", "单位从 kN 换为 N"], 2, "力流在缺口附近绕行，局部应力集中。", "C2 p1"], ["两种钢屈服强度不同，E 均给为 206 GPa，同一弹性应力下？", ["弹性应变相同", "低牌号必然已断裂", "高牌号的弹性应变更大", "应变比等于屈服强度比"], 0, "在线弹性范围，ε＝σ/E；屈服强度不是斜率。", "C2 p1"], ["焊接细节的百万次疲劳验证，首要补什么信息？", ["装车重量", "板表面颜色", "母材体积", "细节类别及应力范围"], 3, "疲劳寿命依赖重复应力和具体构造细节。", "C2 p1"]]}, {"n": 3, "th": "t2", "title": "钢结构的连接", "short": "钢结构的连接", "idea": "沿力流找到焊喉、螺栓剪面、孔壁等破坏位置；每种连接各用相应模型。", "sections": [{"h": "3.1–3.2｜先识连接形式", "b": "<p>焊缝和螺栓不是同一种传力机制。读图先找搭接／对接、连接件布置与力方向。焊接质量分级、缺陷和施工检查要按题给条件，不能由截面应力倒推出焊缝合格。<\/p>"}, {"h": "3.3｜角焊缝不是拿焊脚面积算", "b": "<p>直角等焊脚近似有效焊喉 0.7 倍焊脚。承力面积是有效焊喉乘有效焊长；多条同类焊缝对称分担才可直接累计，偏心或组合受力要先分解应力。题给有效长时不要再扣一次。<\/p>"}, {"h": "3.4–3.5｜对接焊缝、残余效应", "b": "<p>先辨全熔透／不完全熔透，按有效截面和焊缝质量条件校核。焊接热循环会引起不均匀收缩，焊后无外力不等于没有残余应力；变形和残余应力也不是同一件事。<\/p>"}, {"h": "3.6–3.7｜普通螺栓先数剪切面", "b": "<p>相对滑动的界面切过螺杆才是剪面。螺杆剪断与孔壁压坏是不同机制；单栓剪切与承压值不能相加，应由较小的一项控制，再看板件净截面和构造。<\/p>"}, {"h": "3.8–3.9｜高强螺栓与薄壁连接", "b": "<p>摩擦型按题设抗滑移模型，关注预拉力、摩擦面和抗滑移系数；承压型的承载模型与适用条件不同。薄板连接还可能发生局部撕裂、拔出等，不能把普通厚板模型直接照搬。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>对称侧面角焊缝的平均应力：<\/b><math><mrow><mi>τ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>Σhₑlᵥ<\/mi><\/mrow><\/mfrac><\/mrow><\/math>，先数焊缝条数，区分给的是实际焊长还是有效长度。<\/p>"}], "traps": ["题给有效焊长时不要再扣一次。", "数剪面而不是数板；剪断与承压取小，不相加。", "高强螺栓先分摩擦型与承压型。"], "map": [["先识连接形式", "焊缝和螺栓不是同一种传力机制。", [["侧面角焊缝：有效焊喉和两条有效焊长", "焊脚不是受力厚度，总长度也要先辨一条还是多条。"]]], ["角焊缝不是拿焊脚面积算", "直角等焊脚近似有效焊喉 0.7 倍焊脚。", [["普通螺栓：数剪切面，再找剪断或承压控制", "剪面影响螺杆剪切抗力，不会把题给孔壁承压自动翻倍。"]]], ["对接焊缝、残余效应", "先辨全熔透／不完全熔透，按有效截面和焊缝质量条件校核。", [["高强螺栓摩擦型：少一个摩擦面会怎样？", "查钢材表之前先选连接机制：摩擦型和承压型不是一套模型。"]]], ["普通螺栓先数剪切面", "相对滑动的界面切过螺杆才是剪面。", []], ["高强螺栓与薄壁连接", "摩擦型按题设抗滑移模型，关注预拉力、摩擦面和抗滑移系数；承压型的承载模型与适用条件不同。", []]], "cards": [["等脚直角角焊缝焊脚 10 mm，有效焊喉约？", "7 mm。有效截面是喉部最短距离，教材约取焊脚的 0.7 倍。"], ["题给两条平行侧焊缝各有效长 80 mm，焊喉 5.6 mm，总有效面积？", "896 mm²。对称两条，面积为 2×80×5.6。"], ["两块板搭接，一枚工作栓夹住两块板，受力横向滑移的平面数？", "1。板之间仅一个相对滑移界面。"], ["单栓剪切抗力 48 kN、承压抗力 36 kN，本题单栓控制？", "36 kN。先到自身极限的模式控制。"], ["高强度螺栓摩擦型受剪，直接传力的是？", "夹紧板界面的摩擦。摩擦型抗滑移依赖预拉力和摩擦面状态。"], ["哪种输入会影响对接焊缝抗拉查表列？", "焊缝质量等级。对接缝的质量等级可能改变抗拉设计值，先读表头。"], ["焊后构件不受外力，为什么仍可能有残余应力？", "局部加热冷却的收缩不均匀。不均匀收缩受其他区域约束，可形成自平衡应力。"]], "mcq": [["等脚直角角焊缝焊脚 10 mm，有效焊喉约？", ["5 mm", "7 mm", "14 mm", "10 mm"], 1, "有效截面是喉部最短距离，教材约取焊脚的 0.7 倍。", "C3 p1"], ["题给两条平行侧焊缝各有效长 80 mm，焊喉 5.6 mm，总有效面积？", ["1120 mm²", "160 mm²", "448 mm²", "896 mm²"], 3, "对称两条，面积为 2×80×5.6。", "C3 p1"], ["两块板搭接，一枚工作栓夹住两块板，受力横向滑移的平面数？", ["3", "1", "2", "4"], 1, "板之间仅一个相对滑移界面。", "C3 p1"], ["单栓剪切抗力 48 kN、承压抗力 36 kN，本题单栓控制？", ["84 kN", "42 kN", "36 kN", "48 kN"], 2, "先到自身极限的模式控制。", "C3 p1"], ["高强度螺栓摩擦型受剪，直接传力的是？", ["螺杆先剪切屈服", "夹紧板界面的摩擦", "已接触的孔壁承压", "螺纹顶紧孔壁"], 1, "摩擦型抗滑移依赖预拉力和摩擦面状态。", "C3 p1"], ["哪种输入会影响对接焊缝抗拉查表列？", ["柱底计算长度", "焊缝质量等级", "梁高宽比", "螺栓螺距"], 1, "对接缝的质量等级可能改变抗拉设计值，先读表头。", "C3 p1"], ["焊后构件不受外力，为什么仍可能有残余应力？", ["材料已变为混凝土", "存在外加轴向力", "局部加热冷却的收缩不均匀", "每一处温度始终相同"], 2, "不均匀收缩受其他区域约束，可形成自平衡应力。", "C3 p1"]]}, {"n": 4, "th": "t3", "title": "轴心受力构件", "short": "轴心受力构件", "idea": "拉杆先净面积，压杆先找最危险的整体稳定方向；两个方向和局部板件都不能漏。", "sections": [{"h": "4.1–4.2｜净面积和力要在同一截面", "b": "<p>受拉孔排先按孔径扣面积，净截面应力按通过该截面的实际轴力计算。若一部分力已被前排螺栓传走，不能给每排套同一个轴力。还要核对构件的长细比和题设连接条件。<\/p>"}, {"h": "4.3｜压杆为什么折减", "b": "<p>理想柱弹性临界力来自侧弯后轴力产生附加弯矩，实柱还受初弯曲、残余应力和截面构造影响。对实腹压杆，分别算两个方向的计算长度和回转半径，再按截面类别和表头求稳定系数。<\/p>"}, {"h": "4.4–4.6｜先分整体、局部和格构", "b": "<p>整体是柱身弯曲／扭转，局部是翼缘或腹板先起皱。格构柱还要考虑分肢、缀材以及按规定换算的长细比。宽厚比必须用对应板件的净宽、板厚和边界条件。<\/p>"}, {"h": "4.7–4.8｜柱头柱脚和薄壁构件", "b": "<p>柱头收集并传递上部力，柱脚把作用传给基础。不能只检查钢柱稳定就省略承压、底板、连接等；薄壁板件有效截面也与局部稳定和题给条文有关。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>净截面与整体稳定分开：<\/b><math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A净<\/mi><\/mrow><\/mfrac><\/mrow><\/math>；<math><mrow><msub><mi>N<\/mi><mi>Rd<\/mi><\/msub><mo>=<\/mo><mi>φAf<\/mi><\/mrow><\/math>。若题分段传力，N 是这一截面通过的实际力。<\/p>"}], "traps": ["计算主板扣孔径，不扣螺杆公称直径。", "发生荷载转移时，同一排的 N 和净面积必须匹配。", "先分截面类别和方向，查表参数未必就是 λ。"], "map": [["净面积和力要在同一截面", "受拉孔排先按孔径扣面积，净截面应力按通过该截面的实际轴力计算。", [["原题 4-2：螺栓排更多，为什么不一定更危险？", "两排都验：洞越多面积越小，但内力也会沿传力路径减小。主板 1—1 控制，三项均满足。"]]], ["压杆为什么折减", "理想柱弹性临界力来自侧弯后轴力产生附加弯矩，实柱还受初弯曲、残余应力和截面构造影响。", [["4-2 变式：主板减到 18 mm，先坏在哪？", "变式先分清什么改变，什么没变：同档强度，净面积更小。"]]], ["先分整体、局部和格构", "整体是柱身弯曲／扭转，局部是翼缘或腹板先起皱。", [["双轴压杆：找长细比，再从稳定表选行列", "方向和截面类别先定，查的是表头参数，不是把所有 φ 取平均。"]]], ["柱头柱脚和薄壁构件", "柱头收集并传递上部力，柱脚把作用传给基础。", []]], "cards": [["受拉扁钢宽 160、厚 10 mm，一排穿两个 Ø18 mm 孔，净面积？", "1240 mm²。同一穿孔截面，(160−2×18)×10＝1240。"], ["鉴别最可能压屈方向，题给两方向类别相同，哪个优先？", "长细比大的方向。同类别里长细比越大通常稳定系数越小。不同类别时仍分别查表。"], ["柱压屈还没屈服，说明哪种验算不能被 N/A≤f 代替？", "整体稳定。实柱稳定需要有效长度、截面类别及折减。"], ["轴心受压整体稳定用 φAf；φ=0.75、A=3000 mm²、f=200 MPa，承载？", "450 kN。0.75×3000×200＝450000 N。"], ["已经验过整根柱稳定，但腹板很薄，还该查？", "局部稳定。板件可在整柱尚稳定时局部屈曲。"], ["H 形柱弱轴有可靠中间侧向支撑，首先改变什么？", "弱轴计算长度。支撑改变受约束方向的有效长度，不改变材料和截面。"], ["轴压两方向 λ 接近但截面曲线类别不同，怎么办？", "按各自类别求系数再比较。类别影响 φ，不能用单一长细比排序代替验算。"]], "mcq": [["受拉扁钢宽 160、厚 10 mm，一排穿两个 Ø18 mm 孔，净面积？", ["1420 mm²", "1240 mm²", "1960 mm²", "1600 mm²"], 1, "同一穿孔截面，(160−2×18)×10＝1240。", "C4 p1"], ["鉴别最可能压屈方向，题给两方向类别相同，哪个优先？", ["只比柱长", "长细比大的方向", "回转半径最大的方向", "所在图纸右边"], 1, "同类别里长细比越大通常稳定系数越小。不同类别时仍分别查表。", "C4 p1"], ["柱压屈还没屈服，说明哪种验算不能被 N/A≤f 代替？", ["净面积扣孔", "平均长度", "单位换算", "整体稳定"], 3, "实柱稳定需要有效长度、截面类别及折减。", "C4 p1"], ["轴心受压整体稳定用 φAf；φ=0.75、A=3000 mm²、f=200 MPa，承载？", ["45 kN", "600 kN", "450 kN", "800 kN"], 2, "0.75×3000×200＝450000 N。", "C4 p1"], ["已经验过整根柱稳定，但腹板很薄，还该查？", ["吊车疲劳次数", "梁的挠度", "局部稳定", "螺母标识"], 2, "板件可在整柱尚稳定时局部屈曲。", "C4 p1"], ["H 形柱弱轴有可靠中间侧向支撑，首先改变什么？", ["材料屈服强度", "弱轴计算长度", "全截面面积", "两个方向的 E"], 1, "支撑改变受约束方向的有效长度，不改变材料和截面。", "C4 p1"], ["轴压两方向 λ 接近但截面曲线类别不同，怎么办？", ["按各自类别求系数再比较", "只检查大 λ", "平均两个 λ", "只检查小 λ"], 0, "类别影响 φ，不能用单一长细比排序代替验算。", "C4 p1"]]}, {"n": 5, "th": "t4", "title": "受弯构件", "short": "受弯构件", "idea": "同一根梁至少分清抗弯、抗剪、挠度和失稳，不同失效看不同位置。", "sections": [{"h": "5.1–5.2｜先画内力图，然后选 W、I 或 S", "b": "<p>弯曲应力随到中性轴距离变大，边缘弹性应力可按弯矩除以截面模量；剪应力涉及剪力、惯性矩、截面静矩和局部厚度；挠度与 EI 和作用方式有关。局部集中荷载还可能需要验腹板局部承压。<\/p>"}, {"h": "5.3｜受压翼缘会带着钢梁扭", "b": "<p>受压翼缘侧移并带来截面扭转是梁的整体失稳。可靠侧向约束会改变无侧撑长度；是否可免验要按题给条件判断，而不是只看到楼板就断定受压翼缘已被约束。<\/p>"}, {"h": "5.4｜腹板与加劲肋", "b": "<p>剪力可使较薄的腹板斜向起皱；翼缘受压也可能局部屈曲。支承加劲肋用于集中反力的传递，横向和纵向加劲肋分别影响板格及压力区；增加加劲肋不自动解决梁的侧扭。<\/p>"}, {"h": "5.5–5.8｜从试选到复核", "b": "<p>先估截面模量，再查型钢表获取 W、I、几何尺寸。抗弯、抗剪、挠度、整体和局部稳定按题建立清单；梁拼接、支座及薄壁檩条有独立的构造和受力假设。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>弹性抗弯与挠度不是同一个 W 或 I：<\/b><math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>M<\/mi><\/mrow><mrow><mi>W<\/mi><\/mrow><\/mfrac><\/mrow><\/math>；简支满跨均布条件下 <math><mrow><mi>δ<\/mi><mo>=<\/mo><mfrac><mrow><mn>5<\/mn><mi>q<\/mi><msup><mi>L<\/mi><mn>4<\/mn><\/msup><\/mrow><mrow><mn>384<\/mn><mi>E<\/mi><mi>I<\/mi><\/mrow><\/mfrac><\/mrow><\/math>。两者按题用对应荷载。<\/p>"}], "traps": ["剪力峰和弯矩峰不在同一截面。", "型钢表的 W、I 从 cm³、cm⁴ 分别换成 mm³、mm⁴，倍率不同。", "跨中加侧撑改变的是相应稳定长度，不是梁的全跨。"], "map": [["先画内力图，然后选 W、I 或 S", "弯曲应力随到中性轴距离变大，边缘弹性应力可按弯矩除以截面模量；剪应力涉及剪力、惯性矩、截面静矩和局部厚度；挠度与 EI 和作用方式有关。", [["简支均布梁：同一根梁上，剪力和弯矩看不同位置", "同一根梁，抗弯找 M，抗剪找 V；先画图比先套公式可靠。"]]], ["受压翼缘会带着钢梁扭", "受压翼缘侧移并带来截面扭转是梁的整体失稳。", [["挠度：I 用 cm⁴ 还是 mm⁴？", "I 是长度四次方；不是把型钢表里的数字原样放进公式。"]]], ["腹板与加劲肋", "剪力可使较薄的腹板斜向起皱；翼缘受压也可能局部屈曲。", [["侧扭屈曲：把支撑放哪里才有用？", "无侧撑长度不是梁计算跨度，更不是截面尺寸。"]]], ["从试选到复核", "先估截面模量，再查型钢表获取 W、I、几何尺寸。", [["薄腹板：支座反力靠哪条路传下去？", "考题先分“整体扭了”和“某处板压坏了”，两者改法不同。"]]]], "cards": [["简支均布荷载梁，弯矩绝对值最大通常在哪？", "跨中。对称受力且支座弯矩为零，跨中剪力为零。"], ["同一梁的弹性抗弯应力式用哪项截面量最直接？", "受弯轴对应 W。σ＝My/I；取最外缘 y 得 σ＝M/W。"], ["90 kN·m 和 W＝600000 mm³，弹性弯曲应力？", "150 MPa。1 kN·m＝10⁶ N·mm；90×10⁶÷600000＝150。"], ["其余不变，简支均布荷载梁的跨度加倍，挠度倍数？", "16。同一 q、E、I 下跨中挠度与跨度四次方成正比。"], ["受压翼缘侧向跑动且梁截面扭转，属于？", "整体侧扭屈曲。整体侧移和扭转同时发生，是梁整体稳定问题。"], ["支座附近腹板出现局部集中压应力，首先关注？", "腹板承压和支承加劲。集中反力从翼缘进入腹板，应把注意力放在支承区。"], ["查型钢表读到 I 单位 cm⁴，代入 N、mm 体系乘？", "10⁴。每一个长度维度乘 10，所以四次方乘 10⁴。"]], "mcq": [["简支均布荷载梁，弯矩绝对值最大通常在哪？", ["荷载箭头起点", "两端铰支座", "跨中", "任一截面都一样"], 2, "对称受力且支座弯矩为零，跨中剪力为零。", "C5 p1"], ["同一梁的弹性抗弯应力式用哪项截面量最直接？", ["净面积 A", "板厚 t", "回转半径 i", "受弯轴对应 W"], 3, "σ＝My/I；取最外缘 y 得 σ＝M/W。", "C5 p1"], ["90 kN·m 和 W＝600000 mm³，弹性弯曲应力？", ["150 MPa", "15 MPa", "540 MPa", "0.15 MPa"], 0, "1 kN·m＝10⁶ N·mm；90×10⁶÷600000＝150。", "C5 p1"], ["其余不变，简支均布荷载梁的跨度加倍，挠度倍数？", ["4", "16", "8", "2"], 1, "同一 q、E、I 下跨中挠度与跨度四次方成正比。", "C5 p1"], ["受压翼缘侧向跑动且梁截面扭转，属于？", ["整体侧扭屈曲", "腹板局部剪屈曲", "拉杆断裂", "柱脚冲切"], 0, "整体侧移和扭转同时发生，是梁整体稳定问题。", "C5 p1"], ["支座附近腹板出现局部集中压应力，首先关注？", ["跨中翼缘最大拉应力", "拉杆孔距", "腹板承压和支承加劲", "柱的弱轴长细比"], 2, "集中反力从翼缘进入腹板，应把注意力放在支承区。", "C5 p1"], ["查型钢表读到 I 单位 cm⁴，代入 N、mm 体系乘？", ["10²", "10", "10⁴", "10³"], 2, "每一个长度维度乘 10，所以四次方乘 10⁴。", "C5 p1"]]}, {"n": 6, "th": "t4", "title": "拉弯和压弯构件", "short": "拉弯和压弯构件", "idea": "轴力和弯矩在同一截面叠加，压弯还要分别判断平面内和面外稳定。", "sections": [{"h": "6.1–6.2｜先画应力叠加", "b": "<p>轴力产生近似均匀正应力，弯矩让正应力沿截面高度线性变化。用统一正负号叠加两边缘。课堂线弹性应力叠加用来读符号和控制边；正式强度验算还须用题给截面塑性发展等条件。<\/p>"}, {"h": "6.3｜平面内：变形又增加弯矩", "b": "<p>轴力作用线与弯曲后的截面形心错开，出现附加弯矩。轴压增大或刚度降低时影响更明显。不能把一次内力算出的弯曲应力当作整体稳定验算。<\/p>"}, {"h": "6.4–6.5｜平面外：可能侧移也可能扭", "b": "<p>平面内有支撑不代表平面外有支撑。分别画两面约束和无侧撑长度、识别弯矩分布；面外还涉及弯扭，不能复制面内公式和截面参数。<\/p>"}, {"h": "6.6–6.9｜板件、格构和柱脚", "b": "<p>压弯时板上应力往往不是均匀分布，限值与应力梯度和边界有关。格构压弯要分解分肢受力；柱脚看轴力和弯矩如何转化为底板承压与拉锚。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>截面弹性叠加：<\/b><math><mrow><mi>σ<\/mi><mo>=<\/mo><mfrac><mrow><mi>N<\/mi><\/mrow><mrow><mi>A<\/mi><\/mrow><\/mfrac><mo>±<\/mo><mfrac><mrow><mi>M<\/mi><\/mrow><mrow><mi>W<\/mi><\/mrow><\/mfrac><\/mrow><\/math>。先约定正负号，分别代两边，另外检查面内和面外整体稳定。<\/p>"}], "traps": ["同一截面两边要分别带符号求和。", "面内稳定不能替代面外和局部稳定。", "课堂的 Nδ 演示只算给定位移所对应的附加弯矩。"], "map": [["先画应力叠加", "轴力产生近似均匀正应力，弯矩让正应力沿截面高度线性变化。", [["压弯截面：两侧应力怎么叠加？", "先逐边带符号叠加，再确认这个式子回答的是哪类问题。"]]], ["平面内：变形又增加弯矩", "轴力作用线与弯曲后的截面形心错开，出现附加弯矩。", [["二阶效应：偏了 12 mm，为什么还有弯矩？", "侧移使轴力多出力臂；同样的 N 会在变形后的结构上产生额外作用。"]]], ["平面外：可能侧移也可能扭", "平面内有支撑不代表平面外有支撑。", [["压弯两张视图：这道支撑算哪边？", "靠支撑方向与回转半径一起读题，不能套同一根计算长度。"]]], ["板件、格构和柱脚", "压弯时板上应力往往不是均匀分布，限值与应力梯度和边界有关。", [["偏心柱脚：轴力乘偏距后看哪里被压？", "偏心先定 M＝Ne 与符号，再单独验柱脚接触和锚固。"]]]], "cards": [["取受压为正，均匀轴压 45 MPa，弯曲两边 ±65 MPa，边缘应力为？", "110 MPa、−20 MPa。每边分别叠加；负号表示该边受拉。"], ["轴向拉力与弯矩共同作用，但出现局部受压边，最直接原因？", "该边弯曲压应力超过均匀拉应力。边缘要逐边带符号叠加。"], ["平面内二阶弯矩近似来自？", "轴压力乘侧移偏距。轴力在变形后的几何上产生附加力矩。"], ["平面内稳定算过，面外能自动通过吗？", "不能，约束和弯扭条件不同。必须各自识别侧向约束、有效长度和可能的扭转。"], ["题给偏心压 N＝300 kN，偏心距 80 mm，一阶弯矩？", "24 kN·m。300×0.08＝24，偏心距要换成 m 或统一用 N·mm。"], ["刚架柱在跨外方向有支撑，哪项可以直接变？", "该方向侧向自由长度。不同方向的支撑条件应分别记录。"], ["做完截面压弯强度后，实腹压弯柱仍应按题查哪类？", "两面整体稳定与板件局部稳定。截面强度、构件稳定和板件局部稳定是独立判断。"]], "mcq": [["取受压为正，均匀轴压 45 MPa，弯曲两边 ±65 MPa，边缘应力为？", ["110 MPa、−20 MPa", "20 MPa、−110 MPa", "45 MPa、65 MPa", "110 MPa、20 MPa"], 0, "每边分别叠加；负号表示该边受拉。", "C6 p1"], ["轴向拉力与弯矩共同作用，但出现局部受压边，最直接原因？", ["轴向拉力自动反向", "该边弯曲压应力超过均匀拉应力", "所有边缘应力都为零", "中性轴总在截面顶边"], 1, "边缘要逐边带符号叠加。", "C6 p1"], ["平面内二阶弯矩近似来自？", ["净面积乘孔径", "轴压力乘侧移偏距", "剪力乘钢牌号", "弹性模量乘惯性矩"], 1, "轴力在变形后的几何上产生附加力矩。", "C6 p1"], ["平面内稳定算过，面外能自动通过吗？", ["能，只要有一个铰", "不能，约束和弯扭条件不同", "能，使用同一惯性矩", "能，超过跨中就不再弯"], 1, "必须各自识别侧向约束、有效长度和可能的扭转。", "C6 p1"], ["题给偏心压 N＝300 kN，偏心距 80 mm，一阶弯矩？", ["3.75 kN·m", "0.24 kN·m", "240 kN·m", "24 kN·m"], 3, "300×0.08＝24，偏心距要换成 m 或统一用 N·mm。", "C6 p1"], ["刚架柱在跨外方向有支撑，哪项可以直接变？", ["该方向侧向自由长度", "纵向轴力设计值必为零", "所有板件宽厚比", "钢材弹性模量"], 0, "不同方向的支撑条件应分别记录。", "C6 p1"], ["做完截面压弯强度后，实腹压弯柱仍应按题查哪类？", ["只查母材颜色", "两面整体稳定与板件局部稳定", "只查一次弯矩换算", "只查翼缘面积"], 1, "截面强度、构件稳定和板件局部稳定是独立判断。", "C6 p1"]]}, {"n": 7, "th": "t5", "title": "钢与混凝土组合梁", "short": "钢与混凝土组合梁", "idea": "先分施工和使用，再看正弯矩组合截面的力偶及界面纵向剪力。", "sections": [{"h": "7.1–7.2｜两种材料怎样一同工作", "b": "<p>在本章常见正弯矩段，混凝土面板多受压、钢梁下部多受拉；连接件传递界面纵向剪力，抑制相对滑移。没有足够连接就不能直接当完全组合。负弯矩区不能照搬正弯矩受压板图。<\/p>"}, {"h": "7.2.3｜施工阶段与使用阶段独立", "b": "<p>无支撑施工且混凝土未硬化时，湿混凝土和施工荷载由钢梁按题给施工模型承受。混凝土达到规定强度并具备组合条件后才按组合截面处理相应新增荷载；先前钢梁已产生的应力不自动清零。<\/p>"}, {"h": "7.2.3｜先找塑性中和轴，再用力平衡", "b": "<p>在题设塑性抗弯模型中，先比较截面能提供的压、拉合力，判断中和轴在混凝土还是钢内，再按图求分力、力臂和弯矩。混凝土有效宽度、有效受压厚度和连接程度必须按题。<\/p>"}, {"h": "7.3–7.4｜压型钢板与栓钉", "b": "<p>压型钢板施工期是模板，硬化后能否作为组合板受拉组成部分取决于组合构造与连接。组合楼板还须核对纵向剪切等失效；楼盖例题先追板到次梁，再追主梁。<\/p>"}, {"h": "考前速写：先定条件，再写公式", "b": "<p><b>正弯矩塑性简化：<\/b><math><mrow><mi>C<\/mi><mo>=<\/mo><mi>T<\/mi><\/mrow><\/math>，<math><mrow><mi>M<\/mi><mo>=<\/mo><mi>C<\/mi><mi>z<\/mi><\/mrow><\/math>。z 是两合力力臂，不是整个梁高；能否采用该模型必须看组合程度等题给条件。<\/p>"}], "traps": ["施工期未组合前已经发生的应力并不会因硬化而消失。", "连接件数量向上取整，还要按题审核布置。", "负弯矩区不能套正弯矩下的混凝土受压图。"], "map": [["两种材料怎样一同工作", "在本章常见正弯矩段，混凝土面板多受压、钢梁下部多受拉；连接件传递界面纵向剪力，抑制相对滑移。", [["施工到使用：同一根梁，截面会“换班”", "混凝土什么时候达到可参与受力的状态，决定该笔荷载由谁承担。"]]], ["施工阶段与使用阶段独立", "无支撑施工且混凝土未硬化时，湿混凝土和施工荷载由钢梁按题给施工模型承受。", [["栓钉：纵向剪力为什么一定向上取整？", "别把数值四舍五入碰运气：用少一个是否够来复核。"]]], ["先找塑性中和轴，再用力平衡", "在题设塑性抗弯模型中，先比较截面能提供的压、拉合力，判断中和轴在混凝土还是钢内，再按图求分力、力臂和弯矩。", [["正弯组合梁：中和轴在板内还是在钢里？", "先判中和轴，再做拉压平衡，最后用两个合力的形心距离。"]]], ["压型钢板与栓钉", "压型钢板施工期是模板，硬化后能否作为组合板受拉组成部分取决于组合构造与连接。", []]], "cards": [["无支撑施工时，新浇混凝土尚未硬化，重量主要由谁承担？", "钢梁。混凝土尚未形成题设组合能力。"], ["正弯矩作用下，常见完全组合梁的上部混凝土板主要？", "受压。跨中正弯时上侧压，下部钢梁参与拉。"], ["栓钉最关键的界面作用？", "传递纵向剪力并限制滑移。靠可靠连接实现两种材料的共同变形。"], ["某段需传纵向剪力 275 kN，每个连接件有效承载 45 kN，按题均匀分配且无其他限制时最少？", "7 个。275÷45 约 6.11，个数必须向上取整。"], ["受压板最大压合力大于全钢截面的拉合力，题设正弯矩完全组合简化塑性模型内，优先在哪找中和轴？", "混凝土板内。钢截面全拉时板不用完全受压即可平衡。"], ["为什么负弯矩支座区不能直接用跨中模型？", "上部板可能受拉开裂。符号改变导致受拉区和受压区交换。"], ["压型钢板组合楼板施工期，怎样看压型钢板？", "先按承受湿混凝土的模板验算。施工阶段与硬化后分开建模。"]], "mcq": [["无支撑施工时，新浇混凝土尚未硬化，重量主要由谁承担？", ["混凝土板独自自承", "钢梁", "栓钉直接传到基础", "完整组合截面"], 1, "混凝土尚未形成题设组合能力。", "C7 p1"], ["正弯矩作用下，常见完全组合梁的上部混凝土板主要？", ["受拉", "承受纯扭转", "不参与", "受压"], 3, "跨中正弯时上侧压，下部钢梁参与拉。", "C7 p1"], ["栓钉最关键的界面作用？", ["使钢梁没有弯矩", "传递纵向剪力并限制滑移", "只增加混凝土厚度", "抵消所有恒载"], 1, "靠可靠连接实现两种材料的共同变形。", "C7 p1"], ["某段需传纵向剪力 275 kN，每个连接件有效承载 45 kN，按题均匀分配且无其他限制时最少？", ["5 个", "8 个", "7 个", "6 个"], 2, "275÷45 约 6.11，个数必须向上取整。", "C7 p1"], ["受压板最大压合力大于全钢截面的拉合力，题设正弯矩完全组合简化塑性模型内，优先在哪找中和轴？", ["一定在截面底边", "钢梁下翼缘外", "混凝土板内", "一定在栓钉脚"], 2, "钢截面全拉时板不用完全受压即可平衡。", "C7 p1"], ["为什么负弯矩支座区不能直接用跨中模型？", ["上部板可能受拉开裂", "钢梁与混凝土题中换牌号", "混凝土突然具有同等抗拉与抗压", "支座处所有内力必为零"], 0, "符号改变导致受拉区和受压区交换。", "C7 p1"], ["压型钢板组合楼板施工期，怎样看压型钢板？", ["已与混凝土完全组合", "直接忽略自重", "先按承受湿混凝土的模板验算", "只把它当吊顶"], 2, "施工阶段与硬化后分开建模。", "C7 p1"]]}], "hl": [[1, "题给承载 0.91、使用 1.06，两者是利用率。哪项超限？", ["使用", "承载", "两项都超限", "两项都通过"], "利用率大于 1 才超出。", "C1 p1"], [2, "Q235 厚 16 mm，按书附表 1-1 抗剪列是？", ["125 MPa", "215 MPa", "120 MPa", "235 MPa"], "16 在含等号的第一行，抗剪为 125。", "C2 p2"], [3, "双盖板连接每个剪面 23 kN，双剪单栓 46 kN；承压为 42 kN。单栓控制？", ["42 kN", "46 kN", "23 kN", "88 kN"], "两种机制的较小项控制。", "C3 p1"], [4, "原创独立题：板宽 180、厚 12 mm，一排有 2 个 Ø20 mm 孔，N＝300 kN，净应力约？", ["178.6 MPa", "138.9 MPa", "208.3 MPa", "17.9 MPa"], "净面积 (180−40)×12＝1680 mm²，应力 300000÷1680。", "C4 p1"], [5, "W＝480 cm³，统一成 N、mm 应取？", ["480000 mm³", "48000 mm³", "4800 mm³", "480 mm³"], "每一维乘 10，三次方乘 1000。", "C5 p1"], [6, "N＝220 kN、偏心 100 mm，一阶弯矩？", ["22 kN·m", "220 kN·m", "2.2 kN·m", "0.22 kN·m"], "100 mm＝0.10 m，M＝22 kN·m。", "C6 p1"], [7, "界面剪力需求 352 kN，每个栓钉按题提供 60 kN，最少数量？", ["6", "5", "7", "8"], "5 个只有 300 kN，6 个提供 360 kN。", "C7 p1"]], "num": [[1, "屋盖对两根主梁的反力分别 22 和 34 kN，无其他竖向力，竖向总荷载？", ["56 kN", "12 kN", "28 kN", "748 kN"], "按竖向平衡把两个反力相加，不一定对半。", "C1 p1"], [2, "循环应力从 −80 到 −20 MPa，应力范围？", ["60 MPa", "100 MPa", "−60 MPa", "20 MPa"], "−20 − (−80)＝60，最大值可能也是负数。", "C2 p1"], [3, "侧焊总有效面积 896 mm²，需求 112 kN，均匀剪应力？", ["125 MPa", "12.5 MPa", "250 MPa", "0.125 MPa"], "112000÷896＝125。", "C3 p1"], [4, "l₀＝2400 mm、i＝40 mm，该向长细比？", ["60", "6", "600", "96"], "统一长度单位，2400÷40＝60。", "C4 p1"], [5, "简支梁跨度 5 m，满跨均布 20 kN/m，跨中弯矩？", ["62.5 kN·m", "50 kN·m", "125 kN·m", "12.5 kN·m"], "满跨均布且两端简支，20×5²÷8。", "C5 p1"], [6, "受压取正。轴向拉应力 −45 MPa，某边弯曲加压 20 MPa，合应力？", ["−25 MPa", "+25 MPa", "−65 MPa", "+65 MPa"], "拉力未被弯曲压应力抵消，仍为拉。", "C6 p1"], [7, "板压合力 420 kN、与钢拉合力力臂 240 mm，则抵抗弯矩？", ["100.8 kN·m", "10.08 kN·m", "1008 kN·m", "175 kN·m"], "同值拉压合力组成力偶，420×0.24＝100.8 kN·m。", "C7 p1"]]};
+/* Additional, data-driven solutions for Study Atlas. No runtime dependencies. */
+(function (root) {
+  'use strict';
+  const STORE = 'study-atlas-steel-solutions-v1';
+  const safeId = /^[a-z0-9_-]{1,100}$/i;
+  const mounts = new WeakMap();
+  let serial = 0;
+  let state = {drills: Object.create(null), motionOff: false};
+  try {
+    const saved = JSON.parse(root.localStorage.getItem(STORE) || '{}');
+    if (saved && typeof saved === 'object') {
+      state.motionOff = saved.motionOff === true;
+      if (saved.drills && typeof saved.drills === 'object') {
+        Object.keys(saved.drills).filter(k=>safeId.test(k)).forEach(k=>{
+          if (saved.drills[k] && typeof saved.drills[k] === 'object') state.drills[k]=saved.drills[k];
+        });
+      }
+    }
+  } catch (_) {}
+  const save = () => { try { root.localStorage.setItem(STORE, JSON.stringify(state)); } catch (_) {} };
+  function el(tag, cls, text) {
+    const x=document.createElement(tag);
+    if(cls) x.className=cls;
+    if(text!=null) x.textContent=text;
+    return x;
+  }
+  function button(label, cls) {
+    const b=el('button', 'sa-button'+(cls?' '+cls:''), label);
+    b.type='button';
+    return b;
+  }
+  function parseNumber(v) {
+    if(typeof v!=='string') return NaN;
+    const s=v.normalize('NFKC').replace(/[−﹣]/g,'-').trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)) return NaN;
+    const n=Number(s);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  const stateFor=(data, key)=>{
+    const d=state.drills[key] || (state.drills[key]={i:0,answers:{}});
+    if(!d.answers || typeof d.answers!=='object') d.answers={};
+    if(!Number.isInteger(d.i)||d.i<0||d.i>=data.steps.length) d.i=0;
+    return d;
+  };
+  function reference(text) {
+    const p=el('p','sa-source');
+    // The upstream refLinks renderer automatically matches the packaged chapter files.
+    if(typeof refLinks==='function' && /^(?:[A-Z]\d+ p\d+)(?:, [A-Z]\d+ p\d+)*$/.test(text)){
+      p.append('参考：');
+      const span=el('span');
+      span.innerHTML=refLinks(text);
+      p.append(span);
+    } else p.textContent='参考：'+text;
+    return p;
+  }
+  function mount(host, data) {
+    if (!host || typeof host.replaceChildren!=='function') return null;
+    host.replaceChildren();
+    if(!data || !Array.isArray(data.steps) || !data.steps.length) return null;
+    const rid='sa-solution-'+(++serial);
+    const key=safeId.test(String(data.id||'')) ? String(data.id) : rid;
+    const d=stateFor(data,key);
+    const box=el('article','sa-solution');
+    box.dataset.solutionId=key;
+    const head=el('header','sa-head');
+    const title=el('h3','sa-title',data.title || '重点题图解');
+    title.id=rid+'-title';
+    box.setAttribute('aria-labelledby',title.id);
+    head.append(title);
+    if(data.stem)head.append(el('p','sa-stem',data.stem));
+    if(data.ref)head.append(reference(data.ref));
+    const motion=button(state.motionOff?'高亮动画：关':'高亮动画：开','sa-motion');
+    motion.setAttribute('aria-pressed',String(!state.motionOff));
+    motion.setAttribute('aria-label','高亮动画');
+    head.append(motion);
+    const layout=el('div','sa-layout');
+    const graph=el('figure','sa-figure');
+    graph.tabIndex=-1;
+    const art=el('div','sa-drawing');
+    const fig=data.figure||{};
+    const hasSvg=typeof fig.svg==='string' && /^\s*<svg(?:\s|>)/i.test(fig.svg);
+    let seeFigure, returnToStep;
+    if(hasSvg) {
+      art.innerHTML=fig.svg;
+      const svg=art.querySelector('svg');
+      if(svg) {
+        svg.setAttribute('role','img');
+        if(!svg.hasAttribute('aria-label')) svg.setAttribute('aria-label',fig.title||data.title||'解题示意图');
+        svg.setAttribute('focusable','false');
+      }
+      if(fig.title)graph.append(el('h4','sa-figure-title',fig.title));
+      graph.append(art);
+      if(fig.caption)graph.append(el('figcaption','sa-caption',fig.caption));
+      returnToStep=button('回到本步作答','sa-figure-jump');
+      returnToStep.addEventListener('click',()=>{const t=work.querySelector('.sa-step-title');t?.scrollIntoView({block:'start',behavior:'instant'});t?.focus({preventScroll:true});});
+      graph.append(returnToStep);
+      layout.append(graph);
+    } else layout.classList.add('sa-layout-plain');
+    const work=el('div','sa-work');
+    const status=el('p','sa-status');
+    status.setAttribute('role','status');
+    status.setAttribute('aria-live','polite');
+    status.setAttribute('aria-atomic','true');
+    const panel=el('div','sa-panel');
+    const nav=el('div','sa-nav');
+    const back=button('上一步','sa-prev'), next=button('下一步','sa-next');
+    const stepCount=el('span','sa-step-count');
+    const reset=button('重做本题','sa-reset');
+    nav.append(back,stepCount,next);
+    work.append(status);
+    if(hasSvg){
+      seeFigure=button('查看本步图','sa-figure-jump');
+      seeFigure.addEventListener('click',()=>{graph.scrollIntoView({block:'start',behavior:'instant'});graph.focus({preventScroll:true});});
+      work.append(seeFigure);
+    }
+    work.append(panel,nav);
+    layout.append(work);
+    const outline=el('details','sa-outline');
+    outline.append(el('summary','sa-outline-label','展开全部解析'));
+    const listing=el('ol','sa-all-steps');
+    data.steps.forEach(s=>{
+      const li=el('li'), note=el('div','sa-explanation'), h=el('strong','',s.label);
+      note.innerHTML=String(s.text||'');
+      li.append(h,note);
+      listing.append(li);
+    });
+    outline.append(listing);
+    if(data.summary) outline.append(el('p','sa-summary',data.summary));
+    const foot=el('footer','sa-foot');
+    foot.append(outline,reset);
+    box.append(head,layout,foot);
+    let stepTitle, pickFromFigure;
+    function firePick(event){
+      const m=event.target?.closest?.('.sa-pickable');
+      if(!m || !art.contains(m)) return;
+      if(event.type==='keydown' && !['Enter',' '].includes(event.key)) return;
+      event.preventDefault();
+      pickFromFigure?.(m.getAttribute('data-mark'));
+    }
+    art.addEventListener('click',firePick);
+    art.addEventListener('keydown',firePick);
+    function syncPicks(){
+      const st=data.steps[d.i], item=d.answers[d.i]||{};
+      const ids=st.ask?.marks||[];
+      const enabled=ids.length>0&&!item.correct&&!item.revealed;
+      art.querySelector('svg')?.setAttribute('role',enabled?'group':'img');
+      art.querySelectorAll('[data-mark]').forEach(node=>{
+        const j=ids.indexOf(node.getAttribute('data-mark'));
+        node.classList.toggle('sa-pickable',enabled&&j>=0);
+        node.classList.toggle('sa-picked-mark',j>=0&&j===item.choice);
+        if(enabled&&j>=0){
+          node.setAttribute('tabindex','0');
+          node.setAttribute('role','button');
+          node.setAttribute('aria-label','图上选项：'+st.ask.choices[j]+'。');
+          node.setAttribute('aria-pressed',String(j===item.choice));
+        } else {
+          ['tabindex','role','aria-label','aria-pressed'].forEach(x=>node.removeAttribute(x));
+        }
+      });
+    }
+    function syncMotion(){
+      box.classList.toggle('sa-reduced-motion',state.motionOff);
+      motion.setAttribute('aria-pressed',String(!state.motionOff));
+      motion.textContent=state.motionOff?'高亮动画：关':'高亮动画：开';
+    }
+    function updateFocus(animate) {
+      const step=data.steps[d.i], item=d.answers[d.i]||{};
+      const marks=new Set(Array.isArray(step.focus)?step.focus:[]);
+      if(item.correct||item.revealed)(step.revealFocus||[]).forEach(x=>marks.add(x));
+      art.querySelectorAll('[data-show-on],[data-hide-on]').forEach(node=>{
+        const matches=k => node.getAttribute(k)?.split(',').map(x=>+x.trim()).includes(d.i);
+        const hide=(node.hasAttribute('data-show-on')&&!matches('data-show-on'))||matches('data-hide-on');
+        node.style.display=hide?'none':'';
+      });
+      art.querySelectorAll('[data-mark]').forEach(node=>{
+        node.classList.remove('sa-active-mark','sa-pulse-mark');
+        if(marks.has(node.getAttribute('data-mark'))) {
+          node.classList.add('sa-active-mark');
+          if(animate && !state.motionOff) {
+            // Restart only once on the newly active marks when the step changes.
+            void node.getBoundingClientRect();
+            node.classList.add('sa-pulse-mark');
+          }
+        }
+      });
+    }
+    function goto(i){
+      if(!Number.isInteger(i) || i<0 || i>=data.steps.length) return;
+      d.i=i;save();draw(true,true);
+    }
+    function draw(moveFocus, animate) {
+      const i=d.i, step=data.steps[i], a=step.ask;
+      const item=d.answers[i] && typeof d.answers[i]==='object'?d.answers[i]:(d.answers[i]={});
+      const accepted=item.correct===true||item.revealed===true;
+      pickFromFigure=null;
+      panel.replaceChildren();
+      stepTitle=el('h4','sa-step-title',step.label||'解题步骤');
+      stepTitle.tabIndex=-1;
+      panel.append(stepTitle);
+      status.textContent='第 '+(i+1)+' 步，共 '+data.steps.length+' 步。';
+      stepCount.textContent=(i+1)+' / '+data.steps.length;
+      back.disabled=i===0;
+      function markNext(solved) {
+        next.disabled=i===data.steps.length-1||!!(a&&!solved);
+        stepCount.textContent=(i+1)+' / '+data.steps.length+(a&&!solved&&i<data.steps.length-1?' · 先作答或查看解析':'');
+      }
+      markNext(accepted);
+      if(a) {
+        const form=el('form','sa-ask');
+        form.autocomplete='off';
+        const prompt=el('p','sa-prompt',a.prompt||'先试着作答：');
+        prompt.id=rid+'-prompt-'+i;
+        form.append(prompt);
+        if(step.formula){
+          const f=el('div','sa-formula-reference');
+          f.append(el('strong','','本步可用公式：'));
+          const m=el('span');m.innerHTML=step.formula;f.append(m);
+          form.append(f);
+        }
+        if(a.marks) form.append(el('p','sa-pickhint','可直接点图表中的格，也可以在下方选择。选好后按「确认答案」。'));
+        let numberField, chosen=null;
+        const choiceFields=[];
+        if(a.type==='number') {
+          const wrap=el('label','sa-number-label');
+          const input=el('input','sa-number');
+          input.type='text'; input.inputMode='decimal';
+          input.setAttribute('aria-labelledby',prompt.id);
+          input.value=typeof item.input==='string'?item.input:'';
+          input.addEventListener('input',()=>{item.input=input.value.slice(0,120);save();});
+          wrap.append(input);
+          if(a.unit)wrap.append(el('span','sa-unit',a.unit));
+          form.append(wrap);
+          numberField=input;
+        } else if(a.type==='choice' && Array.isArray(a.choices)) {
+          const fields=el('fieldset','sa-choices');
+          fields.setAttribute('aria-labelledby',prompt.id);
+          a.choices.forEach((v,n)=>{
+            const radio=el('input');
+            radio.type='radio';
+            radio.name=rid+'-choices-'+i;
+            radio.value=String(n);
+            radio.checked=item.choice===n;
+            if(radio.checked)chosen=n;
+            radio.addEventListener('change',()=>{chosen=n;item.choice=n;save();syncPicks();});
+            const label=el('label','sa-choice');
+            label.append(radio,el('span','',v));
+            fields.append(label);
+            choiceFields.push(radio);
+          });
+          form.append(fields);
+          if(a.marks) pickFromFigure=mark=>{
+            const radio=choiceFields[a.marks.indexOf(mark)];
+            if(radio&&!radio.disabled){radio.checked=true;radio.dispatchEvent(new Event('change'));}
+          };
+        }
+        const feedback=el('p','sa-feedback');
+        feedback.setAttribute('role','status');
+        feedback.setAttribute('aria-live','polite');
+        const actions=el('div','sa-plot-actions');
+        const check=button('确认答案','sa-check');
+        check.type='submit';
+        const reveal=button('看这步解析','sa-reveal');
+        actions.append(check,reveal);
+        form.append(actions,feedback);
+        panel.append(form);
+        const note=el('div','sa-explanation');
+        note.innerHTML=String(step.text||'');
+        note.hidden=!accepted;
+        panel.append(note);
+        const showResult=()=>{
+          const solved=item.correct===true||item.revealed===true;
+          note.hidden=!solved;
+          markNext(solved);
+          if(solved) {
+            check.hidden=true;
+            reveal.hidden=true;
+            if(numberField) numberField.disabled=true;
+            choiceFields.forEach(c=>c.disabled=true);
+          }
+          if(item.correct===true) {
+            feedback.className='sa-feedback sa-good';
+            feedback.textContent='这一步答对了。请看下面的理由。';
+          } else if(item.revealed===true) {
+            feedback.className='sa-feedback sa-neutral';
+            feedback.textContent='已展开解析，不记为答对。';
+          } else {
+            feedback.className='sa-feedback'+(item.tried?' sa-wrong':'');
+            feedback.textContent=item.tried?(a.hint||'还不对。核对图中高亮的条件、公式和单位，再试一次。'):'';
+          }
+          syncPicks();
+        };
+        form.addEventListener('submit',e=>{
+          e.preventDefault();
+          if (item.correct || item.revealed) return;
+          const answer=Number(a.answer), tolerance=typeof a.tolerance==='number'&&a.tolerance>=0 ? a.tolerance : 1e-8;
+          const v=numberField ? parseNumber(numberField.value) : chosen;
+          if (typeof v!=='number'||!Number.isFinite(v)) {
+            feedback.className='sa-feedback sa-wrong';
+            feedback.textContent=numberField?'只填写数值，单位已在输入框旁。':'请选择一个答案。';
+            (numberField||choiceFields[0])?.focus();
+            return;
+          }
+          item.tried=true;
+          item.correct=numberField?Math.abs(v-answer)<=tolerance+Number.EPSILON*Math.max(1,Math.abs(answer))*4 : v===answer;
+          save();showResult();
+          if(item.correct){ updateFocus(true); note.tabIndex=-1; note.focus({preventScroll:true}); }
+        });
+        reveal.addEventListener('click',()=>{item.revealed=true;save();showResult();updateFocus(true);note.tabIndex=-1;note.focus({preventScroll:true});});
+        showResult();
+      } else {
+        const note=el('div','sa-explanation');
+        note.innerHTML=String(step.text||'');
+        panel.append(note);
+      }
+      updateFocus(animate);syncPicks();
+      if(moveFocus) stepTitle.focus();
+    }
+    motion.addEventListener('click',()=>{
+      state.motionOff=!state.motionOff;save();
+      document.querySelectorAll('.sa-solution').forEach(s=>mounts.get(s)?.syncMotion());
+      updateFocus(false);
+    });
+    back.addEventListener('click',()=>goto(d.i-1));
+    next.addEventListener('click',()=>goto(d.i+1));
+    outline.addEventListener('toggle',()=>{outline.firstElementChild.textContent=outline.open?'收起全部解析':'展开全部解析';});
+    reset.addEventListener('click',()=>{
+      d.i=0;d.answers={};outline.open=false;save();draw(true,false);
+      status.textContent='已清除本题作答，回到第 1 步。';
+    });
+    mounts.set(box,{syncMotion});
+    host.append(box);
+    syncMotion();
+    draw(false,false);
+    return box;
+  }
+  const getProgress=()=>JSON.parse(JSON.stringify(state));
+  const restoreProgress=(input)=>{
+    const clean={drills:Object.create(null),motionOff:input?.motionOff===true};
+    for(const [k,v] of Object.entries(input?.drills||{}).slice(0,160)) {
+      if(!safeId.test(k)||!v||typeof v!=='object')continue;
+      const entry={i:Number.isInteger(v.i)&&v.i>=0?v.i:0,answers:{}};
+      for(const [j,a] of Object.entries(v.answers||{}).slice(0,100)){
+        if(!/^\d+$/.test(j)||!a||typeof a!=='object')continue;
+        entry.answers[j]={input:typeof a.input==='string'?a.input.slice(0,120):'',choice:Number.isInteger(a.choice)?a.choice:null,correct:a.correct===true,revealed:a.revealed===true,tried:a.tried===true};
+      }
+      clean.drills[k]=entry;
+    }
+    state=clean;save();
+  };
+  root.StudyAtlasDiagrams=Object.freeze({mount,getProgress,restoreProgress});
+})(window);
+
+/* Study Atlas app. All course content comes from COURSE (built from course.json). */
+const C=COURSE,META=C.meta||{},UNIT=META.unitName||"Week",UNITU=UNIT.toUpperCase(),U1=UNIT[0];
+const D=C.units,THEMES=C.themes||{},SEQ=C.seq||[],LISTS=C.lists||[],PAIRS=C.pairs||[],NUMS=C.nums||[],THREADS=C.threads||[],CONFUSE=C.confuse||[],FLAGS=C.flags||[],SORTS=C.sorts||[],TREES=C.trees||[],CALCS=C.calcs||[];
+const XQ={hl:C.hl||[],num:C.num||[]},EXAM=Object.assign({count:20,minutes:30,desc:""},META.exam||{}),LAST=Math.max(...D.map(w=>w.n)),FIRST=Math.min(...D.map(w=>w.n));
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY=META.storageKey||("study-atlas-"+(META.code||META.title||"course")).toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const S=Object.assign({cards:{},qs:{},read:{},recall:{},notes:"",mocks:[]},load());
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const WK=n=>D.find(w=>w.n===n);
+/* Slide PDFs sit next to this file, so links open them at the right page */
+const SRC=C.sources||{},pdfName=n=>SRC[n]||SRC[String(n)]||"";
+const pdfHref=(n,p)=>esc(encodeURI(pdfName(n))+(p ? (/\.pdf$/i.test(pdfName(n)) ? `#page=${p}` : `#p${p}`) : ""));
+const slideLink=(n,p,label)=>pdfName(n)?`<a class="ref" href="${pdfHref(n,p)}" target="_blank" rel="noopener" title="Open ${UNIT} ${n} source${p?" at page "+p:""}">${label||`${U1}${n} p${p}`}</a>`:(p?`<span class="mono">${label||`${U1}${n} p${p}`}</span>`:"");
+const refLinks=s=>esc(s).replace(/[A-Z](\d+) p(\d+)/g,(m,n,p)=>pdfName(+n)?slideLink(+n,+p,`第 ${n} 章 · 教材定位 ${p}`):m);
+const tc=th=>`--tc:var(--${th})`;
+const CARDS=[],QS=[];
+D.forEach(w=>{w.cards.forEach((c,i)=>CARDS.push({id:`c${w.n}-${i}`,w:w.n,q:c[0],a:c[1]}));
+w.mcq.forEach((q,i)=>QS.push({id:`q${w.n}-${i}`,w:w.n,stem:q[0],opts:q[1],ans:q[2],why:q[3],ref:q[4]}))});
+const XSET={hl:[],num:[]};["hl","num"].forEach(k=>{const c={};(XQ[k]||[]).forEach(q=>{c[q[0]]=c[q[0]]||0;XSET[k].push({id:`${k}${q[0]}-${c[q[0]]++}`,w:q[0],stem:q[1],opts:q[2],ans:0,why:q[3],ref:q[4],set:k})})});
+const ALLQ=QS.concat(XSET.hl,XSET.num);
+const weekOptions=(all="全部章节")=>`<option value="0">${all}</option>`+D.map(w=>`<option value="${w.n}">第 ${w.n} 章: ${esc(w.short)}</option>`).join("");
+
+/* Navigation */
+const VIEWS=[["map","导图"],["guide","讲义"],["cards","闪卡"],["test","练习"],["sol","图解大题"],["drills","专项"],["sheet","速查"],["progress","进度"]];
+const rendered={};
+function go(v){if(!VIEWS.some(x=>x[0]===v))v="map";
+$$(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+$$(".view").forEach(e=>e.hidden=e.id!=="v-"+v);
+try{history.replaceState(null,"","#"+v)}catch(e){}
+if(v==="progress")renderProgress();
+if(!rendered[v]){rendered[v]=1;({map:initMap,guide:renderGuide,cards:renderCards,test:renderTestHome,drills:renderDrills,sol:renderSolutions,sheet:renderSheet})[v]?.()}
+if(v==="map")fit();}
+$(".tabs").innerHTML=VIEWS.map(v=>`<button role="tab" data-v="${v[0]}">${v[1]}</button>`).join("");
+$(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
+$("#theme").onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dark?"light":"dark";S.theme=r.dataset.theme;save()};
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+
+/* Mind map */
+const M={root:null,all:{},sel:null,recall:false,level:3,rev:{},T:{x:0,y:0,k:1},q:""};
+const measureCtx=document.createElement("canvas").getContext("2d");
+function textW(t,d){measureCtx.font=d===0?"700 16px 'Zilla Slab',Georgia,serif":d===1?"600 14px 'Source Sans 3','Segoe UI',sans-serif":`${d===2?600:500} 13px 'Source Sans 3','Segoe UI',sans-serif`;return measureCtx.measureText(t).width}
+function buildTree(){
+const mk=(t,d,depth,parent,id,w,th)=>{const n={id,t,d:d||"",depth,parent,w,th,c:[],open:false};M.all[id]=n;return n};
+M.root=mk(META.code||META.title,META.subtitle||META.title||"",0,null,"r",0,Object.keys(THEMES)[0]||"t1");M.root.open=true;
+D.forEach(w=>{const wn=mk(`${U1}${w.n}  ${w.short}`,w.idea,1,M.root,`w${w.n}`,w.n,w.th);M.root.c.push(wn);
+w.map.forEach((t,i)=>{const tn=mk(t[0],t[1],2,wn,`w${w.n}t${i}`,w.n,w.th);wn.c.push(tn);
+(t[2]||[]).forEach((l,j)=>tn.c.push(mk(l[0],l[1],3,tn,`w${w.n}t${i}l${j}`,w.n,w.th)))})});
+const f=M.all["w"+FIRST];if(f)f.open=true;}
+const NH=d=>d===0?44:d===1?34:28, GAPY=6, GAPX=44;
+const hidden=n=>M.recall&&n.depth>=M.level&&!(n.id in M.rev);
+const nodeW=n=>Math.max(hidden(n)?64:Math.ceil(textW(n.t,n.depth))+(n.c.length&&n.depth>0?44:22),40);
+function spanH(n){if(!n.open||!n.c.length)return NH(n.depth);return Math.max(NH(n.depth),n.c.reduce((s,c)=>s+spanH(c)+GAPY,-GAPY))}
+function place(n,x,top,side){const h=spanH(n);n.w0=nodeW(n);n.h0=NH(n.depth);n.cy=top+h/2;n.x0=side>0?x:x-n.w0;n.side=side;
+if(n.open){let y=top;const inner=n.c.reduce((s,c)=>s+spanH(c)+GAPY,-GAPY);y=top+(h-inner)/2;n.c.forEach(c=>{place(c,side>0?n.x0+n.w0+GAPX:n.x0-GAPX,y,side);y+=spanH(c)+GAPY})}}
+function layout(){const r=M.root,w=nodeW(r);r.w0=w;r.h0=44;r.x0=-w/2;r.cy=0;r.side=0;
+const half=Math.ceil(r.c.length/2),R=r.c.slice(0,half),L=r.c.slice(half),total=a=>a.reduce((s,c)=>s+spanH(c)+14,-14);
+let y=-total(R)/2;R.forEach(c=>{place(c,w/2+70,y,1);y+=spanH(c)+14});
+y=-total(L)/2;L.forEach(c=>{place(c,-w/2-70,y,-1);y+=spanH(c)+14});}
+function visible(n,o=[]){o.push(n);if(n.open)n.c.forEach(c=>visible(c,o));return o}
+function drawMap(){layout();const ns=visible(M.root);let links="",nodes="";
+ns.forEach(n=>{if(n.parent){const p=n.parent,x1=p.side===0?(n.side>0?p.x0+p.w0:p.x0):(n.side>0?p.x0+p.w0:p.x0),x2=n.side>0?n.x0:n.x0+n.w0,mx=(x1+x2)/2;
+links+=`<path class="lk" style="${tc(n.th)}" d="M${x1} ${p.cy}C${mx} ${p.cy} ${mx} ${n.cy} ${x2} ${n.cy}"/>`}
+const hid=hidden(n),st=S.recall[n.id],cls=["n",`d${n.depth}`,n.c.length?"":"leaf",M.sel===n?"sel":"",hid?"hid":"",M.recall&&!hid&&n.depth>=M.level&&st===1?"ok":"",M.recall&&!hid&&n.depth>=M.level&&st===0?"no":"",M.q&&matches(n)?"hit":""].join(" ");
+const lbl=hid?"? ? ?":n.t,tx=n.depth===0?n.w0/2:11,anchor=n.depth===0?"middle":"start";
+const badge=n.c.length&&n.depth>0?`<text class="badge" x="${n.w0-10}" y="${n.h0/2}" text-anchor="end">${n.open?"–":"+"+n.c.length}</text>`:"";
+nodes+=`<g class="${cls}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(hid?"Hidden node":n.t)}" style="${tc(n.th)}" transform="translate(${n.x0} ${n.cy-n.h0/2})"><rect width="${n.w0}" height="${n.h0}" rx="${n.depth<2?6:4}"/><text x="${tx}" y="${n.h0/2}" text-anchor="${anchor}">${esc(lbl)}</text>${badge}</g>`});
+$("#vp").innerHTML=links+nodes;applyT();updateRecallCount();}
+const matches=n=>{const q=M.q;return q&&(n.t.toLowerCase().includes(q)||n.d.toLowerCase().includes(q))};
+function applyT(){const{x,y,k}=M.T;$("#vp").setAttribute("transform",`translate(${x} ${y}) scale(${k})`)}
+function fit(){const svg=$("#mapsvg");if(!svg||!M.root)return;const r=svg.getBoundingClientRect();if(!r.width)return;layout();const ns=visible(M.root);
+let a=1e9,b=-1e9,c=1e9,d=-1e9;ns.forEach(n=>{a=Math.min(a,n.x0);b=Math.max(b,n.x0+n.w0);c=Math.min(c,n.cy-n.h0/2);d=Math.max(d,n.cy+n.h0/2)});
+const pad=64,raw=Math.min((r.width-40)/(b-a),(r.height-pad*2)/(d-c),1.05),k=Math.max(raw,r.width<620?.42:.6),tall=(d-c)*k>r.height-pad*2;M.T={k,x:r.width/2-(a+b)/2*k,y:tall?pad-c*k:r.height/2-(c+d)/2*k+8};applyT()}
+function panel(n){const p=$("#panel");if(!n){p.classList.add("empty");p.innerHTML=`<h3>How to use the map</h3><ul class="tiplist"><li>Click a node to open it and read the detail.</li><li>Drag to move. Scroll or pinch to zoom.</li><li>Turn on Recall mode to hide the answers, say each one aloud, then reveal it.</li></ul>`;return}
+p.classList.remove("empty");const path=[];for(let x=n;x;x=x.parent)path.unshift(x.t.replace(/\s\s/," "));
+const hid=hidden(n),isTest=M.recall&&n.depth>=M.level;
+p.innerHTML=`<div class="crumb">${esc(path.slice(1,-1).join(" / ")||"Course")}</div><h3>${esc(hid?"Hidden":n.t)}</h3>${n.d?`<p style="margin:0">${esc(n.d)}</p>`:n.c.length?`<p style="margin:0;color:var(--muted)">${n.c.length} branches. ${esc(n.c.slice(0,8).map(c=>hidden(c)?"?":c.t).join(", "))}</p>`:""}
+${isTest&&!hid?`<div class="row"><button class="btn good" data-mark="1">I knew it</button><button class="btn bad" data-mark="0">I missed it</button></div>`:""}
+${n.w?`<div class="row"><button class="btn" data-open="${n.w}">Open ${UNIT} ${n.w} guide</button>${slideLink(n.w,0,UNIT+" "+n.w+" source")}</div>`:""}`;
+$$("[data-mark]",p).forEach(b=>b.onclick=()=>{S.recall[n.id]=+b.dataset.mark;save();drawMap();nextHidden(n)});
+$$("[data-open]",p).forEach(b=>b.onclick=()=>openWeek(+b.dataset.open));}
+function walk(n,o=[]){o.push(n);n.c.forEach(c=>walk(c,o));return o}
+function nextHidden(cur){const nx=walk(M.root).find(n=>hidden(n));if(nx){const opened=!visible(M.root).includes(nx);for(let x=nx.parent;x;x=x.parent)x.open=true;M.sel=nx;panelHint(nx);drawMap();if(opened)fit()}else{M.sel=null;panel(cur);drawMap()}}
+function panelHint(n){const p=$("#panel");p.classList.remove("empty");const par=n.parent.t.replace(/\s\s/," ");
+const idx=n.parent.c.indexOf(n)+1;p.innerHTML=`<div class="crumb">Recall</div><h3>${esc(par)}</h3><p style="margin:0">Item ${idx} of ${n.parent.c.length}. Say it aloud, then reveal.</p><button class="btn primary" id="revealBtn">Reveal</button>`;
+$("#revealBtn").onclick=()=>{M.rev[n.id]=1;drawMap();panel(n)};}
+function clickNode(n){M.sel=n;if(hidden(n)){panelHint(n);drawMap();return}if(n.c.length&&n.depth>0)n.open=!n.open;panel(n);drawMap()}
+function updateRecallCount(){const e=$("#recallCount");if(!e)return;const t=Object.values(M.all).filter(n=>n.depth>=M.level);e.textContent=M.recall?`${t.filter(n=>n.id in M.rev).length} of ${t.length} revealed`:""}
+function setAll(open){Object.values(M.all).forEach(n=>{if(n.depth>0)n.open=open});drawMap();fit()}
+function initMap(){buildTree();
+const v=$("#v-map");v.innerHTML=`<div class="mapstage"><svg id="mapsvg" role="application" aria-label="Course mind map"><g id="vp"></g></svg>
+<div class="tool"><input class="field" id="mapq" placeholder="Search the map" aria-label="Search the map"><button class="btn" id="mExp">Expand all</button><button class="btn" id="mCol">Collapse</button><button class="btn" id="mFit">Fit</button><button class="btn" id="mRec" aria-pressed="false">Recall mode</button><select class="field" id="mLvl" aria-label="What to hide" hidden style="width:auto"><option value="3">Hide details</option><option value="2">Hide topics too</option></select><button class="btn" id="mNew" hidden>Start again</button><span class="mono" id="recallCount"></span></div>
+<div class="legend">${Object.entries(THEMES).map(([k,v])=>`<span><i style="background:var(--${k})"></i>${v[0]}</span>`).join("")}</div></div><aside class="panel empty" id="panel"></aside>`;
+panel(null);$("#panel").classList.remove("empty");if(innerWidth<=900)$("#panel").classList.add("empty");
+drawMap();
+const svg=$("#mapsvg"),pts=new Map();let moved=false,start=null,pinch=0;
+svg.addEventListener("pointerdown",e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;start=[e.clientX,e.clientY,M.T.x,M.T.y];if(pts.size===2){const[a,b]=[...pts.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);const r=svg.getBoundingClientRect();zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,d/pinch);pinch=d;moved=true;return}
+const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.abs(dx)+Math.abs(dy)>5){moved=true;svg.classList.add("drag");if(!svg.hasPointerCapture(e.pointerId))svg.setPointerCapture(e.pointerId)}
+if(moved){M.T.x=start[2]+dx;M.T.y=start[3]+dy;applyT()}});
+const up=e=>{pts.delete(e.pointerId);svg.classList.remove("drag");if(!moved&&e.type==="pointerup"){const g=e.target.closest&&e.target.closest(".n");if(g)clickNode(M.all[g.dataset.id])}};
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+const zoomAt=(x,y,f)=>{const k=Math.min(2.5,Math.max(.15,M.T.k*f)),r=k/M.T.k;M.T.x=x-(x-M.T.x)*r;M.T.y=y-(y-M.T.y)*r;M.T.k=k;applyT()};
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,e.deltaY<0?1.12:.89)},{passive:false});
+svg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest(".n")){e.preventDefault();const id=e.target.closest(".n").dataset.id;clickNode(M.all[id]);$(`.n[data-id="${id}"]`)?.focus()}});
+$("#mExp").onclick=()=>setAll(true);$("#mCol").onclick=()=>{setAll(false);M.sel=null};$("#mFit").onclick=fit;
+$("#mRec").onclick=e=>{M.recall=!M.recall;e.target.setAttribute("aria-pressed",M.recall);$("#mLvl").hidden=$("#mNew").hidden=!M.recall;M.rev={};M.sel=null;
+if(M.recall){Object.values(M.all).forEach(n=>{if(n.depth>0)n.open=false});nextHidden(M.root);fit()}else{drawMap();panel(null)}};
+$("#mLvl").onchange=e=>{M.level=+e.target.value;M.rev={};Object.values(M.all).forEach(n=>{if(n.depth>0)n.open=false});nextHidden(M.root);fit()};
+$("#mNew").onclick=()=>{M.rev={};Object.values(M.all).forEach(n=>{if(n.depth>0)n.open=false});nextHidden(M.root);fit()};
+$("#mapq").oninput=e=>{M.q=e.target.value.trim().toLowerCase();if(M.q.length>1){Object.values(M.all).forEach(n=>{if(matches(n))for(let x=n.parent;x;x=x.parent)x.open=true})}else M.q="";drawMap();if(M.q)fit()};
+addEventListener("resize",()=>{if(!$("#v-map").hidden)fit()});fit();}
+
+/* Guide */
+let curWeek=1,clozeOn=false;
+function openWeek(n){curWeek=n;go("guide");drawWeek()}
+function renderGuide(){drawWeek()}
+function drawWeek(){const v=$("#v-guide"),w=WK(curWeek);
+v.innerHTML=`<div class="guide"><nav class="side" aria-label="教材章节">${D.map(x=>`<button style="${tc(x.th)}" data-w="${x.n}" aria-current="${x.n===curWeek}" class="${S.read[x.n]?"done":""}"><span class="mono">${U1}${String(x.n).padStart(2,"0")}</span><span class="lbl">${esc(x.short)}</span></button>`).join("")}</nav>
+<div class="gmain"><article class="gwrap ${clozeOn?"cloze":""}" id="gw" style="${tc(w.th)}"><header><div class="wk">第 ${w.n} 章${THEMES[w.th]?" · "+esc(THEMES[w.th][0].toUpperCase()):""}</div><h1>${esc(w.title)}</h1></header>
+<p class="idea">${esc(w.idea)}</p>
+<div class="row"><button class="btn" id="clozeBtn" aria-pressed="${clozeOn}">挖空关键词</button><button class="btn" data-go="cards">闪卡（${w.cards.length})</button>${w.mcq.length?`<button class="btn" data-go="test">章节练习（${w.mcq.length})</button>`:""}${slideLink(w.n,0,"查看本章教材定位")}<button class="btn ${S.read[w.n]?"good":""}" id="readBtn">${S.read[w.n]?"Read ✓":"标为已读"}</button></div>
+${META.scope?`<p class="source-scope">${esc(META.scope)}</p>`:""}
+${chapterDrills(w.n).length?`<div class="sa-invite"><button class="btn primary" data-sa-chapter="${w.n}">开始本章图解大题（${chapterDrills(w.n).length}）</button></div>`:""}
+${w.sections.map(s=>`<section class="sec"><h2>${s.h}</h2>${s.b}</section>`).join("")}
+${(w.traps||[]).length?`<section class="trap"><h2>常见误区</h2><ul>${w.traps.map(t=>`<li>${esc(t)}</li>`).join("")}</ul></section>`:""}
+<div class="row spread">${WK(w.n-1)?`<button class="btn" data-w="${w.n-1}">上一章</button>`:"<span></span>"}${WK(w.n+1)?`<button class="btn primary" data-w="${w.n+1}">下一章</button>`:""}</div></article></div></div>`;
+$$("[data-w]",v).forEach(b=>b.onclick=()=>{curWeek=+b.dataset.w;drawWeek();$(".gmain").scrollTop=0});
+$("#clozeBtn").onclick=()=>{clozeOn=!clozeOn;$("#gw").classList.toggle("cloze",clozeOn);$("#clozeBtn").setAttribute("aria-pressed",clozeOn);$$(".sec b.rev").forEach(b=>b.classList.remove("rev"))};
+$("#readBtn").onclick=()=>{S.read[w.n]=!S.read[w.n];save();drawWeek()};
+$$("[data-sa-chapter]",v).forEach(b=>b.onclick=()=>openSolutions(+b.dataset.saChapter));
+$$("[data-go]",v).forEach(b=>b.onclick=()=>{if(b.dataset.go==="cards"){fcWeek=w.n;rendered.cards=0;go("cards")}else{rendered.test=0;go("test");startRun(QS.filter(q=>q.w===w.n),"practice")}});
+$("#gw").addEventListener("click",e=>{if(e.target.closest(".sec b")&&clozeOn)e.target.closest(".sec b").classList.toggle("rev")});
+$$("[data-widget]",v).forEach(mountWidget);}
+
+/* Widgets: generic, data-driven. Use in section HTML as <div data-widget='sort:0'></div>, 'tree:0', 'calc:0' or 'notes'. */
+function mountWidget(el){const[k,i]=el.dataset.widget.split(":");el.className="widget";const f={sort:wSort,tree:wTree,calc:wCalc,notes:wNotes}[k];const d={sort:SORTS,tree:TREES,calc:CALCS}[k];
+if(!f||(d&&!d[+i||0])){el.remove();return}f(el,d?d[+i||0]:null)}
+function wSort(el,X){let items=shuffle(X.items),i=0,ok=0;const draw=()=>{if(i>=items.length){el.innerHTML=`<h4>${esc(X.t)}</h4><p class="result">${ok} of ${items.length} correct.</p><div class="row"><button class="btn primary" id="again">Go again</button></div>`;$("#again",el).onclick=()=>{items=shuffle(X.items);i=0;ok=0;draw()};return}
+el.innerHTML=`<h4>${esc(X.t)}</h4><div class="scorebar"><i style="width:${i/items.length*100}%"></i></div><p style="margin:0;font-weight:600">${esc(items[i][0])}</p><div class="row">${X.cats.map((c,s)=>`<button class="btn" data-s="${s}">${esc(c)}</button>`).join("")}</div><div class="mono">${i+1} of ${items.length} · ${ok} right</div>${items[i][2]&&false?"":""}`;
+$$("[data-s]",el).forEach(b=>b.onclick=()=>{const right=+b.dataset.s===items[i][1];if(right)ok++;b.classList.add(right?"good":"bad");$$("[data-s]",el).forEach(x=>{x.disabled=true;if(+x.dataset.s===items[i][1])x.classList.add("good")});setTimeout(()=>{i++;draw()},right?450:1300)})};draw()}
+function wTree(el,X){let s=X.start,path=[];const tone={good:"res-green",warn:"res-amber",bad:"res-red"};const draw=()=>{const n=X.nodes[s];if(!n){const m=(X.ends||{})[s]||[s,"warn",""];el.innerHTML=`<h4>${esc(X.t)}</h4><p class="bigscore ${tone[m[1]]||""}" style="font-size:2rem;margin:0">${esc(m[0])}</p>${m[2]?`<p style="margin:0">${esc(m[2])}</p>`:""}<div class="pathlist">Path: ${esc(path.join(" → "))}</div><div class="row"><button class="btn primary" id="rs">Start again</button></div>`;$("#rs",el).onclick=()=>{s=X.start;path=[];draw()};return}
+el.innerHTML=`<h4>${esc(X.t)}</h4><div class="mono">${esc(s)} · ${esc(n[0])}</div><p style="margin:0;font-weight:600">${esc(n[1])}</p><div class="row"><button class="btn" id="y">Yes</button><button class="btn" id="n">No</button></div><div class="pathlist">${path.length?"Path: "+esc(path.join(" → ")):esc(X.intro||"Pick an example and answer each test.")}</div>`;
+$("#y",el).onclick=()=>{path.push(s+" yes");s=n[2];draw()};$("#n",el).onclick=()=>{path.push(s+" no");s=n[3];draw()}};draw()}
+function wCalc(el,X){const ids=X.inputs.map(x=>x.id);let fn;try{fn=new Function(...ids,"fmt","return "+X.out)}catch(e){el.remove();return}
+const fmt=(v,d=2)=>Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+el.innerHTML=`<h4>${esc(X.t)}</h4>${X.intro?`<p style="margin:0;font-size:.92rem">${esc(X.intro)}</p>`:""}${X.inputs.map(x=>x.type==="number"?`<label>${esc(x.label)}<input type="number" class="field" data-k="${x.id}" value="${x.value}" ${x.min!=null?`min="${x.min}"`:""} ${x.step?`step="${x.step}"`:""}></label>`:`<label>${esc(x.label)}: <span data-v="${x.id}"></span>${esc(x.unit||"")}<input type="range" data-k="${x.id}" min="${x.min}" max="${x.max}" step="${x.step||1}" value="${x.value}"></label>`).join("")}<p class="result" id="cr" style="margin:0"></p>${X.note?`<p class="mono" style="margin:0;color:var(--muted)">${esc(X.note)}</p>`:""}`;
+const f=()=>{const v=ids.map(k=>+$(`[data-k="${k}"]`,el).value||0);ids.forEach((k,j)=>{const s=$(`[data-v="${k}"]`,el);if(s)s.textContent=v[j]});let r;try{r=fn(...v,fmt)}catch(e){r="Check the inputs."}$("#cr",el).textContent=r};$$("[data-k]",el).forEach(i=>i.oninput=f);f()}
+function wNotes(el){el.innerHTML=`<h4>Your notes</h4><textarea class="field" id="notes" rows="6" aria-label="Your notes" placeholder="Anything you want to remember">${esc(S.notes)}</textarea><div class="mono" style="color:var(--muted)">Saved in this browser.</div>`;$("#notes",el).oninput=e=>{S.notes=e.target.value;save()}}
+
+/* Flashcards */
+let fcWeek=0,fcQ=[],fcFlip=false;
+const BOX=id=>S.cards[id]||0;
+function fcBuild(){const pool=CARDS.filter(c=>!fcWeek||c.w===fcWeek);fcQ=shuffle(pool.filter(c=>BOX(c.id)<3)).sort((a,b)=>BOX(a.id)-BOX(b.id));fcFlip=false}
+function renderCards(){fcBuild();drawCards()}
+function drawCards(){const v=$("#v-cards"),pool=CARDS.filter(c=>!fcWeek||c.w===fcWeek),ret=pool.filter(c=>BOX(c.id)>=3).length,learn=pool.filter(c=>BOX(c.id)>0&&BOX(c.id)<3).length,c=fcQ[0];
+v.innerHTML=`<div class="wrap"><div><h1 class="page">Flashcards</h1><p class="lede">Answer in your head, then flip. A card retires after you get it right three times, like a credit leaving the registry.</p></div>
+<div class="fc-stage"><select class="field" id="fcw" aria-label="Choose ${UNIT.toLowerCase()}">${weekOptions()}</select><div class="stat"><div><b>${pool.length-ret-learn}</b><span>New</span></div><div><b>${learn}</b><span>Learning</span></div><div><b>${ret}</b><span>Retired</span></div></div>
+${c?`<button class="fc" id="fc" style="${tc(WK(c.w).th)}"><span class="wk">${UNITU} ${c.w}</span><span class="q">${esc(c.q)}</span>${fcFlip?`<span class="a">${esc(c.a)}</span>`:""}<span class="hint">${fcFlip?"":"点击或按空格翻卡"}</span></button>
+<div class="row" id="fcBtns" ${fcFlip?"":"hidden"}><button class="btn bad" id="fcA">再练（1）</button><button class="btn good" id="fcG">会了（2）</button>${slideLink(c.w,0,UNIT+" "+c.w+" source")}</div>`:`<div class="box"><h4>All cards retired here</h4><p>Choose another ${UNIT.toLowerCase()}, or put these back in the deck.</p><button class="btn primary" id="fcR">Reset this deck</button></div>`}</div></div>`;
+$("#fcw").value=fcWeek;$("#fcw").onchange=e=>{fcWeek=+e.target.value;fcBuild();drawCards()};
+if(c){$("#fc").onclick=()=>{fcFlip=!fcFlip;drawCards()};$("#fcA").onclick=()=>rate(0);$("#fcG").onclick=()=>rate(1)}else $("#fcR").onclick=()=>{pool.forEach(x=>delete S.cards[x.id]);save();fcBuild();drawCards()}}
+function rate(g){const c=fcQ.shift();S.cards[c.id]=g?BOX(c.id)+1:Math.max(0,BOX(c.id)-1);save();if(!g||S.cards[c.id]<3)fcQ.splice(Math.min(fcQ.length,g?12:4),0,c);fcFlip=false;drawCards()}
+addEventListener("keydown",e=>{if($("#v-cards").hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key===" "&&fcQ[0]){e.preventDefault();fcFlip=!fcFlip;drawCards()}if(fcFlip&&e.key==="1")rate(0);if(fcFlip&&e.key==="2")rate(1)});
+
+/* 练习 */
+let R=null,tick=null;
+const XINFO={hl:["重点题","Questions only on what the source materials emphasise: bold, coloured or highlighted text."],num:["数值题","Every figure, date, threshold, price and calculation result in the materials."]};
+const xWeeks=k=>`<option value="0">All ${UNIT.toLowerCase()}s, mixed</option>`+D.filter(w=>XSET[k].some(q=>q.w===w.n)).map(w=>`<option value="${w.n}">第 ${w.n} 章: ${esc(w.short)} (${XSET[k].filter(q=>q.w===w.n).length})</option>`).join("");
+const xBox=k=>{const L=XSET[k],ok=L.filter(q=>S.qs[q.id]===1).length;return`<div class="box"><h4>${XINFO[k][0]}</h4><p>${XINFO[k][1]} ${L.length} questions; ${ok} answered right so far.</p><div class="row"><select class="field" id="x${k}W" aria-label="Choose ${UNIT.toLowerCase()}">${xWeeks(k)}</select><select class="field" id="x${k}N" aria-label="How many"><option value="20">20</option><option value="50">50</option><option value="0">All</option></select></div><div class="row"><button class="btn primary" data-xs="${k}" data-m="all">Start</button><button class="btn" data-xs="${k}" data-m="new" ${L.some(q=>S.qs[q.id]!==1)?"":"disabled"}>只做未答对的题</button></div></div>`};
+function renderTestHome(){clearInterval(tick);const missed=ALLQ.filter(q=>S.qs[q.id]===0).length,v=$("#v-test");
+v.innerHTML=`<div class="wrap"><div><h1 class="page">练习</h1><p class="lede">${esc(EXAM.desc||"Mixed questions from every "+UNIT.toLowerCase()+".")}</p></div>
+<div class="wgrid"><div class="box"><h4>限时模拟卷</h4><p>${EXAM.count} random questions with a ${EXAM.minutes}-minute clock. 交卷后统一看解析。</p><button class="btn primary" id="tMock">开始模拟</button></div>
+<div class="box"><h4>按章练习</h4><p>作答后立即显示详细解析。</p><div class="row"><select class="field" id="tW" aria-label="Choose ${UNIT.toLowerCase()}">${weekOptions("全部章节, mixed")}</select><button class="btn" id="tPrac">Start</button></div></div>
+<div class="box"><h4>错题回练</h4><p>${missed} question${missed===1?"":"s"} you got wrong last time.</p><button class="btn" id="tMiss" ${missed?"":"disabled"}>重做错题</button></div></div>
+${XSET.hl.length+XSET.num.length?`<div><h3>专项练习</h3><p class="lede">Instant feedback, with a link to the slide after each answer.</p></div><div class="wgrid">${XSET.hl.length?xBox("hl"):""}${XSET.num.length?xBox("num"):""}</div>`:""}
+${S.mocks.length?`<div><h3>模拟记录</h3><p class="mono">${S.mocks.slice(-10).map(m=>`${m}/${EXAM.count}`).join("   ")}</p></div>`:""}</div>`;
+$("#tMock").onclick=()=>{const wks=shuffle(D.filter(w=>w.mcq.length)).map(w=>w.n);let picks=[];wks.forEach(w=>picks.push(shuffle(QS.filter(q=>q.w===w))[0]));const rest=shuffle(QS.filter(q=>!picks.includes(q)));picks=picks.concat(rest).slice(0,EXAM.count);startRun(shuffle(picks),"mock")};
+$("#tPrac").onclick=()=>{const w=+$("#tW").value;startRun(shuffle(QS.filter(q=>!w||q.w===w)).slice(0,w?99:20),"practice")};
+$("#tMiss").onclick=()=>startRun(shuffle(ALLQ.filter(q=>S.qs[q.id]===0)),"practice");
+$$("[data-xs]",v).forEach(b=>b.onclick=()=>{const k=b.dataset.xs,w=+$(`#x${k}W`).value,n=+$(`#x${k}N`).value;let L=XSET[k].filter(q=>!w||q.w===w);if(b.dataset.m==="new")L=L.filter(q=>S.qs[q.id]!==1);L=shuffle(L);startRun(n?L.slice(0,n):L,"practice")});}
+function startRun(list,mode){R={list:list.map(q=>({q,order:shuffle([0,1,2,3]),pick:null,flag:false})),i:0,mode,done:false,end:Date.now()+EXAM.minutes*6e4};clearInterval(tick);if(mode==="mock")tick=setInterval(()=>{const t=$("#timer");if(!t)return;const s=Math.max(0,Math.round((R.end-Date.now())/1000));t.textContent=`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;if(!s)submit()},1000);drawRun()}
+function drawRun(){const v=$("#v-test"),it=R.list[R.i],q=it.q,show=R.done||(R.mode==="practice"&&it.pick!==null),L="ABCD";
+const nav=R.list.map((x,i)=>{const cls=[i===R.i?"cur":"",R.done?(x.pick===x.q.ans?"right":"wrong"):x.pick!==null?"ans":"",x.flag?"flag":""].join(" ");return`<button class="${cls}" data-i="${i}" aria-label="Question ${i+1}">${i+1}</button>`}).join("");
+const correct=R.list.filter(x=>x.pick===x.q.ans).length;
+v.innerHTML=`<div class="wrap"><div class="row spread"><button class="btn" id="quit">返回练习菜单</button>${R.mode==="mock"&&!R.done?`<span class="timer" id="timer">${String(EXAM.minutes).padStart(2,"0")}:00</span>`:""}${R.done?`<span class="bigscore">${correct}/${R.list.length}</span>`:""}</div>
+${R.list.length<=30?`<div class="qnav">${nav}</div>`:`<div class="mono">Question ${R.i+1} of ${R.list.length}</div>`}
+<div class="q-card" style="${tc(WK(q.w).th)}"><div class="wk">${UNITU} ${q.w}${q.set?` · ${q.set==="hl"?"HIGHLIGHTS":"NUMBERS"}`:""}</div><div class="stem">${esc(q.stem)}</div>
+${it.order.map((o,i)=>{let c="";if(show){if(o===q.ans)c="right";else if(o===it.pick)c="wrong"}else if(o===it.pick)c="pick";return`<button class="opt ${c}" data-o="${o}"><span class="k">${L[i]}</span><span>${esc(q.opts[o])}</span></button>`}).join("")}
+${show?`<div class="why"><b>解析</b><p>${esc(q.why)}</p>${q.ref?`<span class="mono">依据：${refLinks(q.ref)}</span>`:""}${chapterDrills(q.w).length?` <button class="btn sa-quiz-link" id="saQuizExplore">同章图解：练判断和计算</button>`:""}</div>`:""}
+<div class="row spread"><button class="btn" id="prev" ${R.i?"":"disabled"}>上一题</button>${R.mode==="mock"&&!R.done?`<button class="btn" id="flag" aria-pressed="${it.flag}">标记</button>`:""}${R.i<R.list.length-1?`<button class="btn primary" id="next">下一题</button>`:!R.done&&R.mode==="mock"?`<button class="btn primary" id="sub">交卷</button>`:`<button class="btn primary" id="fin">完成</button>`}</div></div></div>`;
+$("#quit").onclick=()=>{R=null;renderTestHome()};
+if($("#saQuizExplore"))$("#saQuizExplore").onclick=()=>openSolutions(q.w);
+if(!show)$$(".opt",v).forEach(b=>b.onclick=()=>{it.pick=+b.dataset.o;if(R.mode==="practice"){S.qs[q.id]=it.pick===q.ans?1:0;save()}drawRun()});
+$$("[data-i]",v).forEach(b=>b.onclick=()=>{R.i=+b.dataset.i;drawRun()});
+$("#prev").onclick=()=>{R.i--;drawRun()};
+$("#next")&&($("#next").onclick=()=>{R.i++;drawRun()});$("#flag")&&($("#flag").onclick=()=>{it.flag=!it.flag;drawRun()});$("#sub")&&($("#sub").onclick=submit);
+$("#fin")&&($("#fin").onclick=()=>{R=null;renderTestHome()});}
+function submit(){clearInterval(tick);R.done=true;R.list.forEach(x=>S.qs[x.q.id]=x.pick===x.q.ans?1:0);S.mocks.push(R.list.filter(x=>x.pick===x.q.ans).length);save();R.i=0;drawRun()}
+
+/* Drills */
+const DR=[["order","步骤排序",SEQ.length],["lists","Name them all",LISTS.length],["match","概念配对",PAIRS.length>=6],["sort","Sort it",SORTS.length],["tree","解题判断树",TREES.length],["calc","Calculators",CALCS.length]].filter(d=>d[2]);
+let drTab=(DR[0]||[])[0];
+function renderDrills(){const v=$("#v-drills");v.innerHTML=`<div class="wrap"><div><h1 class="page">专项训练</h1><p class="lede">先不看答案，练把判断顺序和易混概念说出来。</p></div><div class="pills" role="tablist">${DR.map(d=>`<button class="btn" data-d="${d[0]}" aria-pressed="${d[0]===drTab}">${d[1]}</button>`).join("")}</div><div id="drill">${DR.length?"":"<p>No drills for this course.</p>"}</div></div>`;
+$$("[data-d]",v).forEach(b=>b.onclick=()=>{drTab=b.dataset.d;renderDrills()});
+const e=$("#drill");if(!drTab)return;({order:dOrder,lists:dLists,match:dMatch,sort:()=>wrapW(e,SORTS.map((x,i)=>"sort:"+i)),tree:()=>wrapW(e,TREES.map((x,i)=>"tree:"+i)),calc:()=>wrapW(e,CALCS.map((x,i)=>"calc:"+i))})[drTab](e)}
+function wrapW(e,ks){e.innerHTML=ks.map(k=>`<div data-widget="${k}"></div>`).join("");$$("[data-widget]",e).forEach(mountWidget)}
+let oI=0;
+function dOrder(e){const s=SEQ[oI];let pool=shuffle(s.i.map((t,i)=>({t,i}))),ans=[],checked=false;
+const draw=()=>{e.innerHTML=`<div class="row" style="margin-bottom:12px"><select class="field" id="oS" aria-label="Choose sequence">${SEQ.map((x,i)=>`<option value="${i}">W${x.w}: ${esc(x.t)}</option>`).join("")}</select></div>
+<div class="two"><div><h4 style="margin-bottom:6px">按解题顺序点击</h4><div class="orderbox">${pool.map((p,i)=>`<button class="chip" data-p="${i}">${esc(p.t)}</button>`).join("")||`<span class="mono">已全部放入</span>`}</div></div>
+<div><h4 style="margin-bottom:6px">你的顺序</h4><div class="orderbox">${ans.map((p,i)=>`<button class="chip ${checked?(p.i===i?"right":"wrong"):""}" data-a="${i}">${i+1}. ${esc(p.t)}</button>`).join("")}</div></div></div>
+<div class="row"><button class="btn primary" id="oC" ${pool.length?"disabled":""}>核对</button><button class="btn" id="oN">换一题</button>${checked?`<span class="result">${ans.filter((p,i)=>p.i===i).length} / ${ans.length} 项放对位置</span>`:""}</div>`;
+$("#oS").value=oI;$("#oS").onchange=x=>{oI=+x.target.value;dOrder(e)};
+$$("[data-p]",e).forEach(b=>b.onclick=()=>{ans.push(pool.splice(+b.dataset.p,1)[0]);checked=false;draw()});
+$$("[data-a]",e).forEach(b=>b.onclick=()=>{pool.push(ans.splice(+b.dataset.a,1)[0]);checked=false;draw()});
+$("#oC").onclick=()=>{checked=true;draw()};$("#oN").onclick=()=>{oI=(oI+1)%SEQ.length;dOrder(e)}};draw()}
+let lI=0;
+function dLists(e){const s=LISTS[lI],got=new Set;let gave=false;
+const draw=()=>{const left=s.i.length-got.size;e.innerHTML=`<div class="row" style="margin-bottom:12px"><select class="field" id="lS" aria-label="Choose list">${LISTS.map((x,i)=>`<option value="${i}">W${x.w}: ${esc(x.t)} (${x.i.length})</option>`).join("")}</select></div>
+<div class="box" style="display:flex;flex-direction:column;gap:10px"><h4>${esc(s.t)}: name all ${s.i.length}</h4><div class="found">${s.i.map((x,i)=>got.has(i)?`<span class="tag">${esc(x[0])}</span>`:gave?`<span class="tag miss">${esc(x[0])}</span>`:`<span class="tag blank">?</span>`).join("")}</div>
+<form id="lF" class="row"><input class="field" id="lI" autocomplete="off" placeholder="Type one and press Enter" aria-label="Your answer" style="flex:1"><button class="btn primary">Add</button></form>
+<div class="row"><button class="btn" id="lG">Show the rest</button><button class="btn" id="lN">Next list</button><span class="mono">${left?left+" left":"All found"}</span></div></div>`;
+$("#lS").value=lI;$("#lS").onchange=x=>{lI=+x.target.value;dLists(e)};
+$("#lF").onsubmit=x=>{x.preventDefault();const v=$("#lI").value.toLowerCase();if(v)s.i.forEach((it,i)=>{if(!got.has(i)&&new RegExp(it[1],"i").test(v))got.add(i)});draw();$("#lI").focus()};
+$("#lG").onclick=()=>{gave=true;draw()};$("#lN").onclick=()=>{lI=(lI+1)%LISTS.length;dLists(e)}};draw()}
+function dMatch(e){const set=shuffle(PAIRS).slice(0,6),L=shuffle(set),Rr=shuffle(set);let sel=null,done=new Set,miss=0,t0=Date.now();
+const draw=()=>{e.innerHTML=done.size===6?`<div class="box"><h4>配对完成</h4><p>${miss} wrong attempt${miss===1?"":"s"} in ${Math.round((Date.now()-t0)/1000)} seconds.</p><button class="btn primary" id="mA">再来一组</button></div>`:`<p class="mono">${done.size} of 6 matched · ${miss} wrong</p><div class="match"><div>${L.map(p=>`<button class="chip ${done.has(p[0])?"off":""} ${sel===p[0]?"sel":""}" data-l="${esc(p[0])}" ${done.has(p[0])?"disabled":""}>${esc(p[0])}</button>`).join("")}</div><div>${Rr.map(p=>`<button class="chip ${done.has(p[0])?"off":""}" data-r="${esc(p[0])}" ${done.has(p[0])?"disabled":""}>${esc(p[1])}</button>`).join("")}</div></div>`;
+if(done.size===6){$("#mA").onclick=()=>dMatch(e);return}
+$$("[data-l]",e).forEach(b=>b.onclick=()=>{sel=b.dataset.l;draw()});
+$$("[data-r]",e).forEach(b=>b.onclick=()=>{if(!sel)return;if(b.dataset.r===sel){done.add(sel);sel=null;draw()}else{miss++;b.classList.add("wrong");sel=null;setTimeout(draw,500)}})};draw()}
+
+/* 易错速查 */
+function renderSheet(){const v=$("#v-sheet");v.innerHTML=`<div class="wrap"><div><h1 class="page">易错速查</h1><p class="lede">Everything that tends to blur together, on one page.</p></div>
+${NUMS.length?`<section><div class="row spread" style="margin-bottom:8px"><h2>Numbers to memorise</h2><button class="btn" id="covBtn" aria-pressed="false">Cover the answers</button></div><div class="scroll" id="nums"><table class="t"><tr><th>Fact</th><th>Value</th><th>${UNIT}</th></tr>${NUMS.map(n=>`<tr><td>${esc(n[0])}</td><td class="cover"><b>${esc(n[1])}</b></td><td class="mono">${U1}${n[2]}</td></tr>`).join("")}</table></div></section>`:""}
+${CONFUSE.length?`<section><h2 style="margin-bottom:8px">Easily confused pairs</h2><div class="wgrid">${CONFUSE.map(c=>`<div class="box"><h4>${esc(c[0])}</h4><p style="margin:0">${esc(c[1])}</p></div>`).join("")}</div></section>`:""}
+${THREADS.length?`<section><h2 style="margin-bottom:4px">Threads across the ${UNIT.toLowerCase()}s</h2>${THREADS.map(t=>`<div class="thread"><b>${esc(t.t)}</b><div><div class="row" style="margin-bottom:3px">${t.w.filter(WK).map(w=>`<button class="wchip" style="${tc(WK(w).th)}" data-w="${w}">${U1}${w}</button>`).join("")}</div>${esc(t.d)}</div></div>`).join("")}</section>`:""}
+${FLAGS.length?`<section><h2 style="margin-bottom:4px">原资料疑点与复核</h2><p class="lede" style="margin-bottom:6px">Spots where the materials look wrong or disagree with each other. The materials' own wording is often what gets marked, so learn it and know the correction.</p>${FLAGS.map(f=>`<div class="flag"><span class="mono">${refLinks(f.w)}</span><div><p>${esc(f.s)}</p><p class="fix">${esc(f.f)}</p></div></div>`).join("")}</section>`:""}
+${META.mode==="topic"?`<section><div class="warn">${esc(META.sourceNote||"Built from a topic name and public sources, not from your own course materials. Check anything important against your syllabus.")}</div></section>`:""}</div>`;
+$("#covBtn")&&($("#covBtn").onclick=e=>{const on=$("#nums").classList.toggle("covered");e.target.setAttribute("aria-pressed",on);$$(".cover.rev").forEach(c=>c.classList.remove("rev"))});
+$("#nums")&&$("#nums").addEventListener("click",e=>{const c=e.target.closest(".cover");if(c)c.classList.toggle("rev")});
+$$("[data-w]",v).forEach(b=>b.onclick=()=>openWeek(+b.dataset.w));}
+
+/* Progress */
+function renderProgress(){const v=$("#v-progress"),rows=D.map(w=>{const cs=CARDS.filter(c=>c.w===w.n),ret=cs.filter(c=>BOX(c.id)>=3).length,qs=QS.filter(q=>q.w===w.n),seen=qs.filter(q=>q.id in S.qs),ok=seen.filter(q=>S.qs[q.id]===1).length,score=Math.round((ret/(cs.length||1))*50+(qs.length?ok/qs.length:0)*50);return{w,cs,ret,qs,seen,ok,score}});
+const totRet=rows.reduce((s,r)=>s+r.ret,0),totOk=rows.reduce((s,r)=>s+r.ok,0),totSeen=rows.reduce((s,r)=>s+r.seen.length,0),weak=rows.filter(r=>r.w.mcq.length).sort((a,b)=>a.score-b.score).slice(0,3);
+v.innerHTML=`<div class="wrap"><div><h1 class="page">Progress</h1><p class="lede">Saved in this browser only. Clearing site data removes it.</p></div>
+<div class="stat"><div><b>${totRet}/${CARDS.length}</b><span>已掌握闪卡</span></div><div><b>${totSeen?Math.round(totOk/totSeen*100)+"%":"–"}</b><span>练习正确率</span></div><div><b>${S.mocks.length?Math.max(...S.mocks)+"/"+EXAM.count:"–"}</b><span>模拟卷最佳</span></div></div>
+<div class="box"><h4>接下来可复习</h4><p style="margin:0 0 8px">Your three lowest ${UNIT.toLowerCase()}s:</p><div class="row">${weak.map(r=>`<button class="btn" data-w="${r.w.n}">${UNIT} ${r.w.n}: ${esc(r.w.short)}</button>`).join("")}</div></div>
+<div>${rows.map(r=>`<div class="prow" style="${tc(r.w.th)}"><span class="mono">${U1}${String(r.w.n).padStart(2,"0")}</span><div class="scorebar"><i style="width:${r.score}%;background:var(--tc)"></i></div><span class="mono">${r.score}%</span><span class="sub">${esc(r.w.short)} · ${r.ret}/${r.cs.length} cards · ${r.ok}/${r.qs.length} questions right</span></div>`).join("")}</div>
+<div class="row"><button class="btn" id="exp">导出进度</button><label class="btn" style="cursor:pointer">导入进度<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn" id="rs1">清除进度</button><span id="rsC"></span></div></div>`;
+$$("[data-w]",v).forEach(b=>b.onclick=()=>openWeek(+b.dataset.w));
+$("#exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...S, graphicProgress:window.StudyAtlasDiagrams.getProgress()})],{type:"application/json"}));a.download=KEY+"-progress.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+$("#imp").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||typeof o!=="object"||Array.isArray(o))throw Error("invalid");const {graphicProgress}=o;
+Object.assign(S,{cards:{},qs:{},read:{},recall:{},notes:"",mocks:[]});
+for(const k of ["cards","qs","read","recall"])if(o[k]&&typeof o[k]==="object"&&!Array.isArray(o[k]))S[k]=o[k];
+if(Array.isArray(o.mocks))S.mocks=o.mocks.filter(Number.isFinite);
+if(typeof o.notes==="string")S.notes=o.notes;
+if(graphicProgress){window.StudyAtlasDiagrams.restoreProgress(graphicProgress);rendered.sol=0;}
+save();fcBuild();renderProgress()}catch(err){$("#rsC").textContent="That file isn't a progress export."}})};
+$("#rs1").onclick=()=>{$("#rsC").innerHTML=`<span class="row"><span>Erase everything?</span><button class="btn bad" id="rs2">Yes, erase</button></span>`;$("#rs2").onclick=()=>{Object.assign(S,{cards:{},qs:{},read:{},recall:{},mocks:[]});window.StudyAtlasDiagrams.restoreProgress({});rendered.sol=0;save();fcBuild();renderProgress()}};}
+
+
+/* Study Atlas extension: graphic problems are chapter data, not an external app. */
+const SA_PROBLEMS = (C.graphicDrills || []).filter(d => Number.isInteger(d.chapter));
+const chapterDrills = n => SA_PROBLEMS.filter(d=>d.chapter===n);
+let saChapter=SA_PROBLEMS[0]?.chapter||1, saDrillId="";
+function openSolutions(n){
+  saChapter=n;
+  saDrillId="";
+  rendered.sol=0;
+  go("sol");
+}
+function renderSolutions(){
+  const v=$("#v-sol");
+  const groups=D.filter(w=>chapterDrills(w.n).length);
+  if(!groups.some(w=>w.n===saChapter))saChapter=groups[0]?.n||1;
+  const list=chapterDrills(saChapter);
+  if(!list.some(d=>d.id===saDrillId))saDrillId=list[0]?.id||"";
+  v.innerHTML=`<div class="wrap sa-page"><header><h1 class="page">图解大题</h1><p class="lede">先观察图，提交自己的判断。答后再看关键标注、公式和理由。</p></header>
+    ${groups.length?`<div class="sa-pickers"><label>章节 <select id="saChapter" class="field">${groups.map(w=>`<option value="${w.n}" ${w.n===saChapter?"selected":""}>第 ${w.n} 章 · ${esc(w.short)}</option>`).join("")}</select></label>
+    <label>题目 <select id="saCase" class="field">${list.map(d=>`<option value="${esc(d.id)}" ${d.id===saDrillId?"selected":""}>${esc(d.title)}</option>`).join("")}</select></label></div>
+    <div id="saMount"></div>`:"<p>本课程还未配置图解题。</p>"}</div>`;
+  const select=$("#saChapter",v);
+  if(!select)return;
+  select.onchange=()=>{saChapter=Number(select.value);saDrillId="";renderSolutions();$("#saChapter",v)?.focus();};
+  $("#saCase",v).onchange=e=>{saDrillId=e.target.value;mount();};
+  function mount(){const d=list.find(d=>d.id===saDrillId); if(d)window.StudyAtlasDiagrams.mount($("#saMount",v),d);}
+  mount();
+}
+go((location.hash||"#guide").slice(1));
+
+</script></body></html>
